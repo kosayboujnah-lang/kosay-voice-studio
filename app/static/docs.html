@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API المحلية | Kosay Voice Studio</title>
+  <link rel="icon" href="/static/kosay-logo.png">
+  <link rel="stylesheet" href="/static/studio.css">
+  <link rel="stylesheet" href="/static/docs.css">
+</head>
+<body>
+  <header class="top"><div class="page top-inner">
+    <a class="brand" href="/"><img src="/static/kosay-logo.png" alt="" width="43" height="43"><span><strong dir="ltr">Kosay Voice Studio</strong><small>واجهة المطوّرين</small></span></a>
+    <a class="plain-link" href="/">العودة إلى الاستوديو</a>
+  </div></header>
+  <main class="page documentation">
+    <h1>واجهة API المحلية</h1>
+    <section class="panel">
+      <h2>التشغيل من أدوات المونتاج</h2>
+      <p>شغّل <code dir="ltr">Kosay-API.cmd</code> من مجلد التطبيق لتفعيل الخدمة دون فتح نافذة. العنوان الافتراضي <code dir="ltr">http://127.0.0.1:18765</code> ويستقبل طلبات الجهاز المحلي دون مفتاح API.</p>
+      <dl>
+        <dt><code dir="ltr">GET /v1/health</code></dt><dd>حالة الجاهزية والصيغ المتوفرة.</dd>
+        <dt><code dir="ltr">GET /v1/voices</code></dt><dd>معرّفات الأصوات واللغات والنبرات المتاحة لكل صوت.</dd>
+        <dt><code dir="ltr">POST /v1/tts</code></dt><dd>يستقبل JSON ويعيد ملفًا صوتيًا ثنائيًا بصيغة WAV أو MP3.</dd>
+      </dl>
+      <p><code dir="ltr">text</code> مطلوب ويقبل 2400 حرف. الحقول الاختيارية هي <code dir="ltr">voice</code> و<code dir="ltr">speed</code> من 0.65 إلى 1.60 و<code dir="ltr">pitch</code> من ‎-6 إلى ‎+6 أنصاف نغمة و<code dir="ltr">style</code> و<code dir="ltr">format</code>. القيم الافتراضية هي <code dir="ltr">adam</code> و<code dir="ltr">1</code> و<code dir="ltr">0</code> و<code dir="ltr">natural</code> و<code dir="ltr">wav</code>.</p>
+    </section>
+    <section class="panel">
+      <h2>مثال لـRemotion وNode.js</h2>
+      <pre dir="ltr"><code>import {writeFile} from "node:fs/promises";
+
+const response = await fetch("http://127.0.0.1:18765/v1/tts", {
+  method: "POST",
+  headers: {"Content-Type": "application/json"},
+  body: JSON.stringify({
+    text: "أهلا بيكم! أنا فلفول من تفدليكة.",
+    voice: "felfoul", speed: 1, pitch: 0, style: "happy", format: "wav"
+  })
+});
+if (!response.ok) throw new Error((await response.json()).error);
+await writeFile("public/felfoul.wav", Buffer.from(await response.arrayBuffer()));</code></pre>
+      <p>داخل Remotion استخدم <code dir="ltr">staticFile("felfoul.wav")</code> من مكوّن الصوت. يتيح المسار نفسه استخدام الخدمة من Codex وClaude Code عبر PowerShell أو أي عميل HTTP محلي.</p>
+      <p>يُعاد رمز <code dir="ltr">409</code> أثناء توليد مقطع آخر. لإيقاف الخدمة بعد انتهاء التوليد شغّل <code dir="ltr">Kosay-API.cmd stop</code>.</p>
+    </section>
+    <section class="panel">
+      <h2>تراخيص الأصوات</h2>
+      <p>يستخدم فلفول <a href="https://huggingface.co/oddadmix/tiny-voca-neural-levantine-code-switching">Tiny-Voca Neural Levantine</a> وقاموسًا للنطق التونسي التقريبي. نبراته الإضافية <code dir="ltr">happy</code> و<code dir="ltr">surprise</code> و<code dir="ltr">excited</code>. نماذج Tiny-Voca وCATT بترخيص Apache 2.0.</p>
+      <p>عند استخدام «حكيم» في فيديو، انسب البيانات إلى <a href="https://huggingface.co/datasets/MBZUAI/ClArTTS">ClArTTS</a> ‏(CC BY 4.0). وعند استخدام «Siwis»، انسب البيانات إلى <a href="https://doi.org/10.7488/ds/1705">SIWIS French Speech Synthesis Database</a> و<a href="https://www.openslr.org/109/">Hi-Fi TTS · OpenSLR 109</a> ‏(CC BY 4.0). بيانات <a href="https://keithito.com/LJ-Speech-Dataset/">LJ Speech</a> في الملك العام.</p>
+      <p>بطاقات النماذج والتراخيص محفوظة مع التطبيق. <a href="https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/COMMERCIAL_USE.md">دليل Piper للاستخدام التجاري</a></p>
+    </section>
+  </main>
+</body>
+</html>

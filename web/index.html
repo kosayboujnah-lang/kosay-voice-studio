@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0B0E16">
+  <title>Kosay Voice Studio: حوّل النص إلى صوت مجانًا</title>
+  <meta name="description" content="Kosay Voice Studio من Kosay Studio: 20 صوتًا بالعربية والتونسية والفرنسية والإنجليزية، مؤثرات وإعدادات جاهزة، وتنزيل MP3 وWAV. مجاني وبدون إعلانات، مع تطبيق Windows يعمل دون إنترنت.">
+  <meta property="og:title" content="Kosay Voice Studio">
+  <meta property="og:description" content="حوّل النص إلى صوت مجانًا وبدون إعلانات.">
+  <meta property="og:image" content="img/kvs-logo-512.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="img/kvs-logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/kvs-logo-180.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="fonts/alexandria-arabic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="kvs.css">
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#top" aria-label="Kosay Voice Studio">
+        <img src="img/kvs-logo.svg" alt="" width="44" height="44">
+        <span><strong dir="ltr">Kosay Voice Studio</strong><small dir="ltr">by Kosay Studio</small></span>
+      </a>
+      <nav class="nav web-only" aria-label="الأقسام">
+        <a href="#features">المميزات</a><a href="#studio">الاستوديو</a><a href="#voices">الأصوات</a><a href="#guide">الشرح</a><a href="#download">التنزيل</a>
+      </nav>
+      <div class="top-actions">
+        <a class="btn btn-sm btn-yellow web-only" href="#download"><span aria-hidden="true">⬇</span> Windows</a>
+        <span class="engine-pill app-only" id="engine-pill"><i></i> المحرك المحلي جاهز</span>
+        <button class="icon-btn" id="theme" type="button" aria-label="تبديل المظهر" title="تبديل المظهر"><span id="theme-icon" aria-hidden="true">☀</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero web-only">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot"></span> منتج رسمي من Kosay Studio · مجاني · بدون إعلانات</p>
+          <h1>أعطِ نصّك <em>صوتًا</em><br>يشبه الحكاية.</h1>
+          <p class="lead">20 صوتًا بالعربية والتونسية والفرنسية والإنجليزية، مع إعدادات جاهزة ومؤثرات وموجة تفاعلية. جرّبه الآن في المتصفّح، أو نزّل تطبيق Windows الذي يعمل دون إنترنت.</p>
+          <div class="cta-row">
+            <a class="btn btn-yellow btn-lg" href="#studio"><span aria-hidden="true">✦</span> جرّب الآن مجانًا</a>
+            <a class="btn btn-ghost btn-lg" href="#download"><span aria-hidden="true">⬇</span> تنزيل مجانًا لنظام Windows</a>
+          </div>
+          <ul class="stats">
+            <li><b id="stat-voices">20</b><span>صوتًا</span></li>
+            <li><b>4</b><span>لغات</span></li>
+            <li><b>7</b><span>إعدادات جاهزة</span></li>
+            <li><b>0</b><span>إعلانات</span></li>
+          </ul>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-card">
+            <img class="hero-logo" src="img/kvs-logo.svg" alt="">
+            <div class="eq" id="hero-eq"></div>
+            <div class="hero-chips"><span>العربية</span><span>Tounsi</span><span>Français</span><span>English</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section web-only" id="features" aria-labelledby="features-title">
+      <div class="section-head"><h2 id="features-title">كلّ ما تحتاجه لتعليق صوتي</h2><p>اضغط ▶ على أيّ ميزة: كلّ شرح بصوت مختلف من أصوات البرنامج نفسه.</p></div>
+      <div class="features" id="features-grid"></div>
+    </section>
+
+    <section class="wrap section" id="studio" aria-labelledby="studio-title">
+      <div class="section-head web-only"><h2 id="studio-title">الاستوديو</h2><p>اكتب، اختر الصوت والإعداد، عدّل بالمؤثرات، ثمّ استمع ونزّل.</p></div>
+      <div class="studio">
+        <section class="card editor" aria-label="النص والمعاينة">
+          <div class="card-head"><h3>النص</h3><button type="button" class="link-btn" id="sample">نص مثال</button></div>
+          <label class="sr-only" for="script">النص المراد نطقه</label>
+          <textarea id="script" maxlength="2400" dir="auto" spellcheck="false" placeholder="اكتب النص الذي تريد تحويله إلى صوت…"></textarea>
+          <div class="row-between"><span class="muted mono" id="characters" dir="ltr">0 / 2400</span>
+            <button class="btn btn-yellow" id="generate" type="button" disabled><span class="spark" aria-hidden="true">✦</span><span id="generate-label">ولّد الصوت</span></button>
+          </div>
+          <div class="progress" id="progress" hidden><i id="progress-bar"></i><span id="progress-text"></span></div>
+          <p class="note" id="web-note" hidden></p>
+
+          <div class="card-head preview-head"><h3>المعاينة</h3><span id="preview-name" class="muted"></span></div>
+          <div class="wave" id="wavebox">
+            <canvas id="wave" aria-hidden="true"></canvas>
+            <canvas id="spectrum" aria-hidden="true"></canvas>
+            <div class="wave-hover" id="wave-hover" hidden><span id="wave-hover-time" dir="ltr"></span></div>
+            <p id="wave-empty">تظهر الموجة هنا بعد التوليد: اضغط عليها أو اسحب للتنقّل.</p>
+          </div>
+          <div class="transport">
+            <div class="row"><button type="button" class="play" id="play" disabled aria-label="تشغيل"><span id="play-icon" aria-hidden="true">▶</span></button>
+              <span id="time" class="mono muted" dir="ltr">0:00 / 0:00</span>
+              <span class="badge" id="fx-badge" hidden>بمؤثرات</span></div>
+            <div class="row">
+              <label class="sr-only" for="format">صيغة الحفظ</label>
+              <select id="format" dir="ltr"><option value="mp3">MP3</option><option value="wav">WAV</option></select>
+              <button type="button" class="btn btn-yellow btn-sm" id="save" disabled><span aria-hidden="true">⬇</span> <span id="save-label">تنزيل</span></button>
+            </div>
+          </div>
+          <div class="folder app-only"><span class="muted">مجلد الحفظ:</span> <bdi id="folder" class="mono"></bdi>
+            <button type="button" class="link-btn" id="choose-folder">تغيير</button><button type="button" class="link-btn" id="open-folder">فتح</button></div>
+          <audio id="audio" preload="auto"></audio>
+        </section>
+
+        <aside class="card side" aria-label="الصوت والمؤثرات">
+          <div class="card-head"><h3>الصوت</h3></div>
+          <div class="seg" id="language" role="tablist" aria-label="اللغة"></div>
+          <label class="field" for="voice">الشخصية الصوتية
+            <select id="voice"></select></label>
+          <div class="voice-info" id="voice-info"><strong id="voice-kind"></strong><small id="voice-detail"></small>
+            <button type="button" class="btn btn-ghost btn-sm" id="voice-sample">▶ العيّنة</button></div>
+          <label class="field" for="style">نبرة الأداء <select id="style"></select></label>
+
+          <div class="card-head"><h3>إعدادات جاهزة</h3></div>
+          <div class="presets" id="presets"></div>
+
+          <details class="fx" id="fx-panel" open>
+            <summary>الأدوات والمؤثرات</summary>
+            <div class="sliders" id="sliders"></div>
+            <div class="row-between"><button type="button" class="link-btn" id="fx-reset">إعادة الضبط</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="fx-apply" disabled>طبّق على المقطع الحالي</button></div>
+          </details>
+        </aside>
+      </div>
+      <section class="card history" aria-labelledby="history-title">
+        <div class="card-head"><h3 id="history-title">مقاطعك</h3><span id="history-count" class="muted"></span></div>
+        <ul id="history-list" class="history-list"></ul>
+        <p id="history-empty" class="muted">ستجد المقاطع التي ولّدتها هنا.</p>
+      </section>
+    </section>
+
+    <section class="wrap section" id="voices" aria-labelledby="voices-title">
+      <div class="section-head"><h2 id="voices-title">كلّ الأصوات</h2><p id="voices-sub">استمع، نزّل العيّنة، أو استعمل الصوت مباشرة.</p></div>
+      <div class="chips" id="filters"></div>
+      <ul class="voice-grid" id="voice-grid"></ul>
+    </section>
+
+    <section class="wrap section web-only" id="guide" aria-labelledby="guide-title">
+      <div class="section-head"><h2 id="guide-title">شرح البرنامج بالفيديو</h2><p>دقيقة ونصف تشرح كلّ شيء: الكتابة، الأصوات، المؤثرات، الحفظ، وتثبيت تطبيق Windows.</p></div>
+      <div class="video-card">
+        <video id="guide-video" preload="none" playsinline controls poster="media/guide-poster.jpg" hidden>
+          <source src="media/kosay-voice-studio-guide.mp4" type="video/mp4"></video>
+        <button type="button" class="video-cover" id="guide-play" aria-label="شغّل فيديو الشرح">
+          <img src="media/guide-poster.jpg" alt="" loading="lazy"><span class="big-play" aria-hidden="true">▶</span><span class="video-label">شغّل الشرح</span></button>
+      </div>
+    </section>
+
+    <section class="wrap section web-only" id="download" aria-labelledby="download-title">
+      <div class="download">
+        <div class="dl-main">
+          <img src="img/kvs-logo.svg" alt="" width="96" height="96">
+          <h2 id="download-title">Kosay Voice Studio لنظام Windows</h2>
+          <p>كلّ الأصوات العشرين تعمل على جهازك دون إنترنت، مع حفظ مباشر في المجلد الذي تختاره. مجاني بالكامل وبدون إعلانات.</p>
+          <a class="btn btn-yellow btn-xl" id="dl-btn" href="https://github.com/kosayboujnah-lang/kosay-voice-studio/releases/download/v2.0.0/KosayVoiceStudio-Setup-2.0.0.exe" data-dl><span aria-hidden="true">⬇</span> تنزيل مجانًا لنظام Windows</a>
+          <p class="muted small" id="dl-meta">الإصدار <b data-version></b> · حجم الملف <b data-size></b> · Windows 10 / 11 (64‑bit)</p>
+          <p class="note">نسخة التطبيق القابلة للتثبيت متاحة حاليًا لنظام Windows فقط. على الهاتف وأنظمة أخرى استعمل الاستوديو في هذه الصفحة.</p>
+        </div>
+        <div class="dl-side">
+          <h3>متطلبات التشغيل</h3>
+          <ul class="ticks">
+            <li>Windows 10 أو Windows 11، نظام 64‑bit</li>
+            <li>معالج حديث (يعمل دون بطاقة رسومية منفصلة)</li>
+            <li>ذاكرة 4 GB على الأقل (8 GB أفضل)</li>
+            <li>مساحة فارغة حوالي <b data-disk>1.6 GB</b></li>
+            <li>Microsoft WebView2 (مثبّت مسبقًا في Windows 11 ومعظم أجهزة Windows 10)</li>
+          </ul>
+          <h3>خطوات التثبيت</h3>
+          <ol class="steps-list">
+            <li>نزّل الملف <code dir="ltr" data-file>KosayVoiceStudio-Setup.exe</code>.</li>
+            <li>افتحه. إذا ظهرت رسالة «Windows protected your PC» اضغط <b>More info</b> ثمّ <b>Run anyway</b> (البرنامج غير موقّع رقميًا).</li>
+            <li>اختر اللغة واضغط «تثبيت»: لا يحتاج صلاحيات المدير.</li>
+            <li>افتح البرنامج من قائمة Start أو من الاختصار على سطح المكتب.</li>
+          </ol>
+          <p class="muted small">ملاحظة: إذا كانت ميزة Smart App Control مفعّلة في Windows 11 فقد تمنع تثبيت البرامج غير الموقّعة رقميًا. لا ننصح بإيقاف حماية جهازك؛ استعمل الاستوديو في هذه الصفحة بدلًا من ذلك.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section about">
+      <div class="card">
+        <h3>عن الأصوات والتراخيص</h3>
+        <p class="muted small" id="about-text"></p>
+        <p class="muted small">Tiny‑Voca (Apache 2.0)، Piper (GPL‑3.0) ونماذجه: LJ Speech وJohn وKristin (ملك عام)، Joe وKathleen (CC0)، SIWIS وMLS وClArTTS (CC BY 4.0)، UPMC (CC BY‑SA 4.0). onnxruntime (MIT)، lamejs (LGPL). كلّ الأصوات اصطناعية.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap row-between">
+      <a class="row" href="https://kosay-studio.vercel.app" target="_blank" rel="noopener"><img src="img/kosay-studio-mark.svg" alt="" width="28" height="28"> <span>© Kosay Studio</span></a>
+      <span class="muted small">مجاني · بدون إعلانات · بدون تسجيل</span>
+    </div>
+  </footer>
+  <div class="toast" id="notice" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

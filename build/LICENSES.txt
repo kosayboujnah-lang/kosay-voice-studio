@@ -1,0 +1,13 @@
+Kosay Voice Studio 2.0 — free, no ads. © Kosay Studio.
+Bundled components and their licences:
+- Python 3.13 embeddable (PSF License)
+- onnxruntime (MIT), numpy (BSD), pywebview (BSD), pythonnet (MIT), bottle (MIT), cffi (MIT)
+- Piper TTS / piper-phonemize / espeak-ng (GPL-3.0)
+- Praat / parselmouth (GPL-3.0)
+- FFmpeg (GPL-3.0 build, https://www.gyan.dev/ffmpeg/builds/)
+- CATT tashkeel (Apache 2.0)
+Voice models:
+- Tiny-Voca Arabic (Apache 2.0); ClArTTS (CC BY 4.0)
+- LJ Speech, John, Kristin (public domain); Joe, Kathleen (CC0)
+- SIWIS (CC BY 4.0); MLS French (CC BY 4.0); UPMC Jessica/Pierre (CC BY-SA 4.0)
+All voices are synthetic.

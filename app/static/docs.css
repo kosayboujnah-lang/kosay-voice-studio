@@ -1,0 +1,9 @@
+.documentation { max-width: 1100px; padding-block: 28px }
+.documentation section { margin-top: 17px }
+.documentation p, .documentation dl { margin-block: 11px 0; color: var(--muted); font-size: 14px; line-height: 1.8 }
+.documentation dt { margin-top: 9px; color: var(--text) }
+.documentation dd { margin-inline-start: 0 }
+.documentation code { font-family: Consolas, monospace; unicode-bidi: isolate; background: var(--inset); border-radius: 5px; padding: 2px 6px }
+.documentation pre { border: 1px solid var(--outline); padding: 13px; background: var(--inset); overflow: auto; border-radius: 12px }
+.documentation pre code { padding: 0 }
+.documentation section a { text-decoration: underline; text-underline-offset: 3px; color: var(--text) }
