@@ -1,0 +1,670 @@
+[
+ {
+  "id": "adam",
+  "name": "آدم · محادثة",
+  "label": "رجالي · فصحى",
+  "note": "صوت مستقل من Tiny-Voca للمحادثات.",
+  "gender": "male",
+  "group": "ar",
+  "modified": false,
+  "locale": "ar",
+  "model": "tiny-voca-arabic-v2.1",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   },
+   {
+    "id": "firm",
+    "name": "حازم"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الإلقاء وتنغيمه وطبقته.",
+  "example": "مرحبًا بكم في كوساي ستوديو. اليوم نروي حكايةً جديدة.",
+  "sample": "samples/adam.mp3",
+  "web_model": null,
+  "speaker": null
+ },
+ {
+  "id": "salim",
+  "name": "سليم · أخبار",
+  "label": "رجالي · فصحى",
+  "note": "صوت مستقل من Tiny-Voca للأخبار.",
+  "gender": "male",
+  "group": "ar",
+  "modified": false,
+  "locale": "ar",
+  "model": "tiny-voca-arabic-v2.1",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   },
+   {
+    "id": "firm",
+    "name": "حازم"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الإلقاء وتنغيمه وطبقته.",
+  "example": "مرحبًا بكم في كوساي ستوديو. اليوم نروي حكايةً جديدة.",
+  "sample": "samples/salim.mp3",
+  "web_model": null,
+  "speaker": null
+ },
+ {
+  "id": "anas",
+  "name": "أنس · سرد",
+  "label": "رجالي · فصحى",
+  "note": "صوت مستقل من Tiny-Voca للسرد.",
+  "gender": "male",
+  "group": "ar",
+  "modified": false,
+  "locale": "ar",
+  "model": "tiny-voca-arabic-v2.1",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   },
+   {
+    "id": "firm",
+    "name": "حازم"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الإلقاء وتنغيمه وطبقته.",
+  "example": "مرحبًا بكم في كوساي ستوديو. اليوم نروي حكايةً جديدة.",
+  "sample": "samples/anas.mp3",
+  "web_model": null,
+  "speaker": null
+ },
+ {
+  "id": "rayen",
+  "name": "ريان · إعلان",
+  "label": "رجالي · فصحى",
+  "note": "صوت مستقل من Tiny-Voca للإعلانات.",
+  "gender": "male",
+  "group": "ar",
+  "modified": false,
+  "locale": "ar",
+  "model": "tiny-voca-arabic-v2.1",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   },
+   {
+    "id": "firm",
+    "name": "حازم"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الإلقاء وتنغيمه وطبقته.",
+  "example": "مرحبًا بكم في كوساي ستوديو. اليوم نروي حكايةً جديدة.",
+  "sample": "samples/rayen.mp3",
+  "web_model": null,
+  "speaker": null
+ },
+ {
+  "id": "hakim",
+  "name": "حكيم · قراءة",
+  "label": "رجالي · فصحى كلاسيكية",
+  "note": "صوت Piper مستقل من ClArTTS. ترخيص CC BY 4.0 مع النَّسب.",
+  "gender": "male",
+  "group": "ar",
+  "modified": false,
+  "locale": "ar",
+  "model": "ar_JO-clartts-medium",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الكلام والطبقة والوقفات.",
+  "example": "مرحبًا بكم في كوساي ستوديو. اليوم نروي حكايةً جديدة.",
+  "sample": "samples/hakim.mp3",
+  "web_model": null,
+  "speaker": null
+ },
+ {
+  "id": "nour",
+  "name": "نور · محادثة",
+  "label": "نسائي · فصحى",
+  "note": "صوت مستقل من Tiny-Voca للمحادثات.",
+  "gender": "female",
+  "group": "ar",
+  "modified": false,
+  "locale": "ar",
+  "model": "tiny-voca-arabic-v2.1",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   },
+   {
+    "id": "firm",
+    "name": "حازم"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الإلقاء وتنغيمه وطبقته.",
+  "example": "مرحبًا بكم في كوساي ستوديو. اليوم نروي حكايةً جديدة.",
+  "sample": "samples/nour.mp3",
+  "web_model": null,
+  "speaker": null
+ },
+ {
+  "id": "lina",
+  "name": "لينا · أخبار",
+  "label": "نسائي · فصحى",
+  "note": "صوت مستقل من Tiny-Voca للأخبار.",
+  "gender": "female",
+  "group": "ar",
+  "modified": false,
+  "locale": "ar",
+  "model": "tiny-voca-arabic-v2.1",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   },
+   {
+    "id": "firm",
+    "name": "حازم"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الإلقاء وتنغيمه وطبقته.",
+  "example": "مرحبًا بكم في كوساي ستوديو. اليوم نروي حكايةً جديدة.",
+  "sample": "samples/lina.mp3",
+  "web_model": null,
+  "speaker": null
+ },
+ {
+  "id": "mariam",
+  "name": "مريم · سرد",
+  "label": "نسائي · فصحى",
+  "note": "صوت مستقل من Tiny-Voca للسرد.",
+  "gender": "female",
+  "group": "ar",
+  "modified": false,
+  "locale": "ar",
+  "model": "tiny-voca-arabic-v2.1",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   },
+   {
+    "id": "firm",
+    "name": "حازم"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الإلقاء وتنغيمه وطبقته.",
+  "example": "مرحبًا بكم في كوساي ستوديو. اليوم نروي حكايةً جديدة.",
+  "sample": "samples/mariam.mp3",
+  "web_model": null,
+  "speaker": null
+ },
+ {
+  "id": "yasmine",
+  "name": "ياسمين · إعلان",
+  "label": "نسائي · فصحى",
+  "note": "صوت مستقل من Tiny-Voca للإعلانات.",
+  "gender": "female",
+  "group": "ar",
+  "modified": false,
+  "locale": "ar",
+  "model": "tiny-voca-arabic-v2.1",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   },
+   {
+    "id": "firm",
+    "name": "حازم"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الإلقاء وتنغيمه وطبقته.",
+  "example": "مرحبًا بكم في كوساي ستوديو. اليوم نروي حكايةً جديدة.",
+  "sample": "samples/yasmine.mp3",
+  "web_model": null,
+  "speaker": null
+ },
+ {
+  "id": "felfoul",
+  "name": "فلفول · تفدليكة",
+  "label": "ولد كرتوني · دارجة تونسية تقريبية",
+  "note": "صوت ولد اصطناعي خفيف ورقيق، مع إيقاع مرح ونبرات للفرح والمفاجأة والحماس.",
+  "gender": "character",
+  "group": "tn",
+  "modified": true,
+  "locale": "ar-TN",
+  "model": "tiny-voca-neural-levantine-code-switching",
+  "dialect_approximation": true,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   },
+   {
+    "id": "firm",
+    "name": "حازم"
+   },
+   {
+    "id": "happy",
+    "name": "فرح"
+   },
+   {
+    "id": "surprise",
+    "name": "مفاجأة"
+   },
+   {
+    "id": "excited",
+    "name": "حماس"
+   }
+  ],
+  "style_note": "الفرح والمفاجأة والحماس تغيّر الإيقاع والتنغيم مع بقاء طابع فلفول.",
+  "example": "عسلامة! أنا فلفول من تفدليكة. يلا نلعبو مع بعضنا!",
+  "sample": "samples/felfoul.mp3",
+  "web_model": null,
+  "speaker": null
+ },
+ {
+  "id": "siwis",
+  "name": "Siwis · Français",
+  "label": "نسائي · الفرنسية",
+  "note": "صوت Piper الفرنسي. ترخيص CC BY 4.0 مع النَّسب.",
+  "gender": "female",
+  "group": "fr",
+  "modified": false,
+  "locale": "fr-FR",
+  "model": "fr_FR-siwis-medium",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الكلام والطبقة والوقفات.",
+  "example": "Bienvenue dans le studio vocal de Kosay Studio. Aujourd’hui, nous racontons une nouvelle histoire.",
+  "sample": "samples/siwis.mp3",
+  "web_model": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
+  "speaker": null
+ },
+ {
+  "id": "ljspeech",
+  "name": "LJ Speech · English",
+  "label": "نسائي · الإنجليزية",
+  "note": "صوت Piper بالإنجليزية الأمريكية من بيانات الملك العام.",
+  "gender": "female",
+  "group": "en",
+  "modified": false,
+  "locale": "en-US",
+  "model": "en_US-ljspeech-medium",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الكلام والطبقة والوقفات.",
+  "example": "Welcome to Kosay Voice Studio. Let’s create a new voice-over.",
+  "sample": "samples/ljspeech.mp3",
+  "web_model": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ljspeech/medium/en_US-ljspeech-medium.onnx",
+  "speaker": null
+ },
+ {
+  "id": "joe",
+  "name": "Joe · English",
+  "label": "رجالي · الإنجليزية · محادثة",
+  "note": "صوت Piper (joe). ترخيص CC0.",
+  "gender": "male",
+  "group": "en",
+  "modified": false,
+  "locale": "en-US",
+  "model": "en_US-joe-medium",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الكلام والطبقة والوقفات.",
+  "example": "Welcome to Kosay Voice Studio. Let’s create a new voice-over.",
+  "sample": "samples/joe.mp3",
+  "web_model": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/joe/medium/en_US-joe-medium.onnx",
+  "speaker": null
+ },
+ {
+  "id": "john",
+  "name": "John · English",
+  "label": "رجالي · الإنجليزية · سرد",
+  "note": "صوت Piper (john). ملك عام.",
+  "gender": "male",
+  "group": "en",
+  "modified": false,
+  "locale": "en-US",
+  "model": "en_US-john-medium",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الكلام والطبقة والوقفات.",
+  "example": "Welcome to Kosay Voice Studio. Let’s create a new voice-over.",
+  "sample": "samples/john.mp3",
+  "web_model": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/john/medium/en_US-john-medium.onnx",
+  "speaker": null
+ },
+ {
+  "id": "kristin",
+  "name": "Kristin · English",
+  "label": "نسائي · الإنجليزية · سرد",
+  "note": "صوت Piper (kristin). ملك عام.",
+  "gender": "female",
+  "group": "en",
+  "modified": false,
+  "locale": "en-US",
+  "model": "en_US-kristin-medium",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الكلام والطبقة والوقفات.",
+  "example": "Welcome to Kosay Voice Studio. Let’s create a new voice-over.",
+  "sample": "samples/kristin.mp3",
+  "web_model": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/kristin/medium/en_US-kristin-medium.onnx",
+  "speaker": null
+ },
+ {
+  "id": "kathleen",
+  "name": "Kathleen · English",
+  "label": "نسائي · الإنجليزية · إعلان",
+  "note": "صوت Piper (kathleen). ترخيص CC0.",
+  "gender": "female",
+  "group": "en",
+  "modified": false,
+  "locale": "en-US",
+  "model": "en_US-kathleen-medium",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الكلام والطبقة والوقفات.",
+  "example": "Welcome to Kosay Voice Studio. Let’s create a new voice-over.",
+  "sample": "samples/kathleen.mp3",
+  "web_model": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/kathleen/medium/en_US-kathleen-medium.onnx",
+  "speaker": null
+ },
+ {
+  "id": "jessica",
+  "name": "Jessica · Français",
+  "label": "نسائي · الفرنسية · محادثة",
+  "note": "صوت Piper (UPMC Jessica). ترخيص CC BY-SA 4.0 مع النَّسب.",
+  "gender": "female",
+  "group": "fr",
+  "modified": false,
+  "locale": "fr-FR",
+  "model": "fr_FR-upmc-medium",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الكلام والطبقة والوقفات.",
+  "example": "Bienvenue dans le studio vocal de Kosay Studio. Aujourd’hui, nous racontons une nouvelle histoire.",
+  "sample": "samples/jessica.mp3",
+  "web_model": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx",
+  "speaker": 0
+ },
+ {
+  "id": "pierre",
+  "name": "Pierre · Français",
+  "label": "رجالي · الفرنسية · سرد",
+  "note": "صوت Piper (UPMC Pierre). ترخيص CC BY-SA 4.0 مع النَّسب.",
+  "gender": "male",
+  "group": "fr",
+  "modified": false,
+  "locale": "fr-FR",
+  "model": "fr_FR-upmc-medium",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الكلام والطبقة والوقفات.",
+  "example": "Bienvenue dans le studio vocal de Kosay Studio. Aujourd’hui, nous racontons une nouvelle histoire.",
+  "sample": "samples/pierre.mp3",
+  "web_model": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx",
+  "speaker": 1
+ },
+ {
+  "id": "mls_male",
+  "name": "Antoine · Français",
+  "label": "رجالي · الفرنسية · صوت عميق",
+  "note": "صوت Piper (MLS، المتحدث 84). ترخيص CC BY 4.0 مع النَّسب.",
+  "gender": "male",
+  "group": "fr",
+  "modified": false,
+  "locale": "fr-FR",
+  "model": "fr_FR-mls-medium",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الكلام والطبقة والوقفات.",
+  "example": "Bienvenue dans le studio vocal de Kosay Studio. Aujourd’hui, nous racontons une nouvelle histoire.",
+  "sample": "samples/mls_male.mp3",
+  "web_model": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/mls/medium/fr_FR-mls-medium.onnx",
+  "speaker": 84
+ },
+ {
+  "id": "mls_female",
+  "name": "Camille · Français",
+  "label": "نسائي · الفرنسية · إعلان",
+  "note": "صوت Piper (MLS، المتحدثة 48). ترخيص CC BY 4.0 مع النَّسب.",
+  "gender": "female",
+  "group": "fr",
+  "modified": false,
+  "locale": "fr-FR",
+  "model": "fr_FR-mls-medium",
+  "dialect_approximation": false,
+  "styles": [
+   {
+    "id": "natural",
+    "name": "طبيعي"
+   },
+   {
+    "id": "calm",
+    "name": "هادئ"
+   },
+   {
+    "id": "bright",
+    "name": "حيوي"
+   }
+  ],
+  "style_note": "النبرة تضبط سرعة الكلام والطبقة والوقفات.",
+  "example": "Bienvenue dans le studio vocal de Kosay Studio. Aujourd’hui, nous racontons une nouvelle histoire.",
+  "sample": "samples/mls_female.mp3",
+  "web_model": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/mls/medium/fr_FR-mls-medium.onnx",
+  "speaker": 48
+ }
+]

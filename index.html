@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Kosay Voice Studio — حوّل النص إلى صوت مجانًا</title>
+  <meta name="description" content="استوديو أصوات مجاني من Kosay Studio: عربي، تونسي، فرنسي وإنجليزي. استمع للأصوات وولّد صوتك في المتصفّح ونزّله MP3 أو WAV.">
+  <meta property="og:title" content="Kosay Voice Studio">
+  <meta property="og:description" content="حوّل النص إلى صوت مجانًا، مباشرة في المتصفّح.">
+  <meta property="og:image" content="kosay-logo.png">
+  <link rel="icon" href="kosay-logo.png">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="web.css">
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js" defer></script>
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="page top-inner">
+      <a class="brand" href="./" aria-label="Kosay Voice Studio">
+        <img src="kosay-logo.png" alt="" width="43" height="43">
+        <span><strong dir="ltr">Kosay Voice Studio</strong><small dir="ltr">Kosay Studio</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="engine-status ready" id="engine-status"><i></i> مجاني · يعمل في متصفّحك</span>
+        <button class="quiet icon-button" id="theme" type="button" aria-label="تبديل المظهر" title="تبديل المظهر"><span id="theme-icon" aria-hidden="true">☀</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="page">
+    <div class="hero">
+      <h1>حوّل النص إلى صوت، <span>مجانًا</span></h1>
+      <p>اختر صوتًا، اكتب نصّك، واستمع ثمّ نزّل الملف MP3 أو WAV. التوليد يتمّ على جهازك، فلا يُرسل نصّك إلى أيّ خادم.</p>
+      <ol class="steps"><li><b>1</b> اختر اللغة والصوت</li><li><b>2</b> اكتب النص واضغط «ولّد الصوت»</li><li><b>3</b> نزّل MP3 أو WAV</li></ol>
+    </div>
+    <div class="workspace">
+      <section class="panel editor" aria-labelledby="edit-title">
+        <div class="panel-heading"><h2 id="edit-title">النص</h2><button type="button" class="text-button" id="sample">نص مثال</button></div>
+        <label class="sr-only" for="script">النص المراد نطقه</label>
+        <textarea id="script" maxlength="2400" dir="auto" spellcheck="false" placeholder="اكتب النص الذي تريد تحويله إلى صوت…"></textarea>
+        <div class="script-footer"><span class="characters" id="characters" dir="ltr">0 / 2400</span>
+          <button class="primary" id="generate" type="button" disabled><span class="spark" aria-hidden="true">✦</span><span id="generate-label">ولّد الصوت</span></button>
+        </div>
+        <div class="progress" id="progress" hidden><i id="progress-bar"></i><span id="progress-text"></span></div>
+        <p class="hint web-only-note" id="web-note" hidden></p>
+        <div class="divider"></div>
+        <div class="panel-heading preview-heading"><h2>المعاينة</h2><span id="preview-name" class="muted"></span></div>
+        <div class="wavebox" id="wavebox">
+          <canvas id="wave" aria-hidden="true"></canvas>
+          <p id="wave-empty">تظهر الموجة بعد التوليد</p>
+          <input id="seek" class="wave-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="موضع التشغيل" disabled>
+        </div>
+        <div class="transport">
+          <div class="play-controls">
+            <button type="button" class="play-button" id="play" disabled aria-label="تشغيل المعاينة"><span id="play-icon" aria-hidden="true">▶</span></button>
+            <span id="time" class="time" dir="ltr">0:00 / 0:00</span>
+          </div>
+          <div class="export-actions">
+            <label class="sr-only" for="format">صيغة التنزيل</label>
+            <select id="format" dir="ltr"><option value="mp3">MP3</option><option value="wav">WAV</option></select>
+            <button type="button" class="primary small" id="save" disabled>تنزيل</button>
+          </div>
+        </div>
+        <audio id="audio" preload="metadata"></audio>
+      </section>
+      <aside class="panel voice-panel" aria-labelledby="voice-title">
+        <div class="panel-heading"><h2 id="voice-title">الصوت والأداء</h2></div>
+        <label class="field" for="language">اللغة
+          <select id="language">
+            <option value="ar">العربية</option>
+            <option value="tn">الدارجة التونسية</option>
+            <option value="fr">الفرنسية</option>
+            <option value="en">الإنجليزية</option>
+          </select>
+        </label>
+        <label class="field" for="voice">الشخصية الصوتية
+          <select id="voice" aria-describedby="voice-info"></select>
+        </label>
+        <div id="voice-info" class="voice-info">
+          <strong id="voice-kind">جارٍ تحميل الأصوات</strong>
+          <small id="voice-detail"></small>
+          <button type="button" class="quiet small" id="voice-sample">▶ استمع للعيّنة</button>
+        </div>
+        <div class="slider-field">
+          <label for="speed">سرعة الكلام</label><output id="speed-value" for="speed" dir="ltr">1.00×</output>
+          <input id="speed" type="range" min="0.65" max="1.60" value="1" step="0.05" dir="ltr">
+          <div class="endpoints"><span>أسرع</span><span>أبطأ</span></div>
+        </div>
+        <label class="field style-field" for="style">نبرة الأداء
+          <select id="style"></select>
+        </label>
+        <p class="hint">النموذج يُحمَّل مرّة واحدة (حوالي 60–75 MB) ثمّ يبقى محفوظًا في متصفّحك.</p>
+      </aside>
+    </div>
+    <section class="panel gallery" aria-labelledby="gallery-title">
+      <div class="panel-heading"><h2 id="gallery-title">كلّ الأصوات</h2><span id="voice-count" class="muted"></span></div>
+      <div class="filters" id="filters"></div>
+      <ul class="voice-grid" id="voice-grid"></ul>
+    </section>
+    <section class="panel history" id="history" aria-labelledby="history-title">
+      <div class="panel-heading"><h2 id="history-title">مقاطعك في هذه الجلسة</h2><span id="history-count" class="muted"></span></div>
+      <ul id="history-list" class="history-list"></ul>
+      <p id="history-empty" class="muted">ستجد المقاطع التي ولّدتها هنا.</p>
+    </section>
+    <section class="panel about">
+      <h2>عن الأصوات</h2>
+      <p>الأصوات الإنجليزية والفرنسية تُولَّد كاملةً في متصفّحك بنماذج Piper مفتوحة المصدر. الأصوات العربية الفصحى وصوت فلفول التونسي تحتاج محرّكًا أكبر: استمع إلى عيّناتها ونزّلها هنا، والتوليد الكامل بها متاح في تطبيق Kosay Voice Studio لنظام Windows.</p>
+      <p class="muted">التراخيص: Tiny‑Voca (Apache 2.0)، Piper (GPL‑3.0) ونماذجه: LJ Speech وJohn وKristin (ملك عام)، Joe وKathleen (CC0)، SIWIS وMLS (CC BY 4.0)، UPMC (CC BY‑SA 4.0)، ClArTTS (CC BY 4.0). الأصوات اصطناعية.</p>
+    </section>
+    <footer><span>© Kosay Studio</span><a href="https://kosay-studio.vercel.app" target="_blank" rel="noopener">kosay-studio.vercel.app</a></footer>
+    <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+  </main>
+</body>
+</html>
