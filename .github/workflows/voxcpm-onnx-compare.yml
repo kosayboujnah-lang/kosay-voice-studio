@@ -31,6 +31,10 @@ jobs:
           mkdir -p out
       - name: Official VoxCPM2 (PyTorch)
         run: python official.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: official-audio
+          path: tools/voxcpm-compare/out
       - name: Download the ONNX export
         run: |
           rm -rf ~/.cache/huggingface ~/.cache/modelscope
@@ -38,11 +42,7 @@ jobs:
           from huggingface_hub import hf_hub_download as d
           for f in ['voxcpm2-decoder.onnx','voxcpm2-decoder.onnx.data','voxcpm2-audio-decoder.onnx','voxcpm2-audio-encoder.onnx','tokenizer.json']:
               print(d('soniqo/VoxCPM2-ONNX', f, local_dir='m'))"
-          python split.py m/voxcpm2-decoder.onnx
-          mv m/voxcpm2-prefill.q8.onnx m/voxcpm2-prefill.fp16.onnx; mv m/voxcpm2-step.q8.onnx m/voxcpm2-step.fp16.onnx
           df -h / | tail -1
-      - name: ONNX full precision, kosay's loop
-        run: python onnxrun.py m voxcpm2-prefill.fp16.onnx voxcpm2-step.fp16.onnx onnx-fp16
       - name: Convert to 8-bit (same tools as the app)
         run: |
           python q8.py m/voxcpm2-decoder.onnx m/voxcpm2-decoder.q8.onnx
