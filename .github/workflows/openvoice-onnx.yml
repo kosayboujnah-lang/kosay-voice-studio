@@ -1,0 +1,26 @@
+# Converts the official OpenVoice V2 converter checkpoint (MIT) to ONNX. Run by hand; the result is an artifact.
+name: OpenVoice ONNX export
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install onnx onnxruntime numpy
+      - name: Download the official checkpoint
+        run: |
+          mkdir -p ckpt
+          curl -fsSL -o ckpt/config.json https://huggingface.co/myshell-ai/OpenVoiceV2/resolve/main/converter/config.json
+          curl -fsSL -o ckpt/checkpoint.pth https://huggingface.co/myshell-ai/OpenVoiceV2/resolve/main/converter/checkpoint.pth
+          sha256sum ckpt/*
+      - run: python tools/export_openvoice_onnx.py ckpt onnx
+      - run: cp ckpt/config.json app/openvoice/LICENSE onnx/ && sha256sum onnx/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openvoice-v2-onnx
+          path: onnx/
