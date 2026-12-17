@@ -1,0 +1,76 @@
+# Tests VoxCPM2 (Apache-2.0, ggml-org GGUF via llama.cpp) on a CPU-only Windows runner:
+# speed (seconds per second of audio), peak RAM, and sample takes from a text and a voice description.
+name: voxcpm-test
+
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: Text to speak
+        required: true
+      voices:
+        description: Voice descriptions separated by |
+        required: true
+      quant:
+        description: GGUF file (Q8_0 or BF16)
+        default: Q8_0
+
+permissions:
+  contents: read
+
+jobs:
+  tts:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - name: Get llama.cpp (CPU build, hash-checked)
+        shell: pwsh
+        run: |
+          $zip = "llama.zip"
+          Invoke-WebRequest "https://github.com/ggml-org/llama.cpp/releases/download/b13417/llama-b13417-bin-win-cpu-x64.zip" -OutFile $zip
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne "75E8C8553094893006328B7D8C2153C074EBB0EE122C4FA48D3144085E8F0A81") { throw "hash mismatch" }
+          Expand-Archive $zip -DestinationPath llama
+          "CPU: $((Get-CimInstance Win32_Processor).Name), cores $([Environment]::ProcessorCount)"
+
+      - name: Get VoxCPM2 GGUF
+        shell: pwsh
+        run: |
+          $base = "https://huggingface.co/ggml-org/VoxCPM2-GGUF/resolve/main"
+          New-Item -ItemType Directory model | Out-Null
+          Invoke-WebRequest "$base/VoxCPM2-${{ inputs.quant }}.gguf" -OutFile model/model.gguf
+          Invoke-WebRequest "$base/mmproj-VoxCPM2-BF16.gguf" -OutFile model/mmproj.gguf
+          Get-ChildItem model | ForEach-Object { "$($_.Name) $([int]($_.Length/1MB)) MB" }
+
+      - name: Generate takes
+        shell: pwsh
+        env:
+          TTS_TEXT: ${{ inputs.text }}
+          TTS_VOICES: ${{ inputs.voices }}
+        run: |
+          New-Item -ItemType Directory out | Out-Null
+          $i = 0
+          foreach ($v in $env:TTS_VOICES.Split('|')) {
+            $i++
+            $prompt = "($($v.Trim()))$env:TTS_TEXT"
+            $wav = "out/take-$i.wav"
+            $sw = [Diagnostics.Stopwatch]::StartNew()
+            $p = Start-Process llama/llama-tts.exe -ArgumentList @("-m","model/model.gguf","-mm","model/mmproj.gguf","--seed","$(41+$i)","-p","`"$prompt`"","--output",$wav,"-t","4") -NoNewWindow -PassThru -RedirectStandardError "out/take-$i.log"
+            $peak = 0
+            while (-not $p.HasExited) { try { $p.Refresh(); $peak = [Math]::Max($peak, $p.PeakWorkingSet64) } catch {}; Start-Sleep -Milliseconds 500 }
+            $sw.Stop()
+            if (Test-Path $wav) {
+              $bytes = (Get-Item $wav).Length
+              $fs = [IO.File]::OpenRead($wav); $h = New-Object byte[] 44; $fs.Read($h,0,44) | Out-Null; $fs.Close()
+              $rate = [BitConverter]::ToInt32($h,24); $bps = [BitConverter]::ToInt16($h,34); $ch = [BitConverter]::ToInt16($h,22)
+              $dur = ($bytes - 44) / ($rate * $ch * $bps / 8)
+              "take-$i | voice: $v | audio $([Math]::Round($dur,2)) s | time $([Math]::Round($sw.Elapsed.TotalSeconds,1)) s | RTF $([Math]::Round($sw.Elapsed.TotalSeconds/$dur,2)) | peak RAM $([int]($peak/1MB)) MB" | Tee-Object -Append out/report.txt
+            } else {
+              "take-$i FAILED (exit $($p.ExitCode))" | Tee-Object -Append out/report.txt
+              Get-Content "out/take-$i.log" -Tail 20
+            }
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voxcpm-takes
+          path: out
