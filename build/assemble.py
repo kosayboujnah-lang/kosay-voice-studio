@@ -63,9 +63,10 @@ def main():
         for rel, expected in arc["check"].items():
             check(stage / (arc.get("extract_to", "") and arc["extract_to"] + "/" + rel or rel), expected)
 
+    if sys.version_info[:2] != (3, 13) or sys.maxsize < 2**32:
+        sys.exit("Run with 64-bit Python 3.13 (same as the bundled runtime).")
     for folder, pkgs in spec["pip"].items():
-        subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--no-deps", "--only-binary=:all:",
-                        "--platform", "win_amd64", "--python-version", "3.13", "--implementation", "cp",
+        subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--no-deps",
                         "--target", str(stage / folder), *pkgs], check=True)
 
     for name in APP_FILES:
