@@ -1,0 +1,58 @@
+# Diagnostic: the same texts through the official VoxCPM2 (PyTorch), the soniqo ONNX export at full precision and
+# kosay's 8-bit conversion, to find where Arabic/Tunisian quality is lost. Audio is uploaded for listening/ASR.
+name: voxcpm-onnx-compare
+on:
+  push:
+    branches: [voxcpm-onnx-compare]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    defaults:
+      run:
+        working-directory: tools/voxcpm-compare
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk
+        working-directory: /
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h / | tail -1; free -g | head -2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q voxcpm==2.0.3 soundfile onnx onnxruntime==1.22.1 numpy huggingface_hub
+          mkdir -p out
+      - name: Official VoxCPM2 (PyTorch)
+        run: python official.py
+      - name: Download the ONNX export
+        run: |
+          rm -rf ~/.cache/huggingface ~/.cache/modelscope
+          python -c "
+          from huggingface_hub import hf_hub_download as d
+          for f in ['voxcpm2-decoder.onnx','voxcpm2-decoder.onnx.data','voxcpm2-audio-decoder.onnx','voxcpm2-audio-encoder.onnx','tokenizer.json']:
+              print(d('soniqo/VoxCPM2-ONNX', f, local_dir='m'))"
+          python split.py m/voxcpm2-decoder.onnx
+          mv m/voxcpm2-prefill.q8.onnx m/voxcpm2-prefill.fp16.onnx; mv m/voxcpm2-step.q8.onnx m/voxcpm2-step.fp16.onnx
+          df -h / | tail -1
+      - name: ONNX full precision, kosay's loop
+        run: python onnxrun.py m voxcpm2-prefill.fp16.onnx voxcpm2-step.fp16.onnx onnx-fp16
+      - name: Convert to 8-bit (same tools as the app)
+        run: |
+          python q8.py m/voxcpm2-decoder.onnx m/voxcpm2-decoder.q8.onnx
+          rm m/voxcpm2-decoder.onnx.data
+          python split.py m/voxcpm2-decoder.q8.onnx
+          python acc4.py m/voxcpm2-prefill.q8.onnx m/voxcpm2-step.q8.onnx
+      - name: ONNX 8-bit, kosay's loop
+        run: python onnxrun.py m voxcpm2-prefill.q8.onnx voxcpm2-step.q8.onnx onnx-q8
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voxcpm-compare-audio
+          path: tools/voxcpm-compare/out
