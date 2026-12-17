@@ -29,12 +29,6 @@ jobs:
           pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -q voxcpm==2.0.3 torch==2.8.0 torchaudio==2.8.0 --extra-index-url https://download.pytorch.org/whl/cpu soundfile onnx onnxruntime==1.22.1 numpy huggingface_hub
           mkdir -p out
-      - name: Official VoxCPM2 (PyTorch)
-        run: python official.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: official-audio
-          path: tools/voxcpm-compare/out
       - name: Download the ONNX export
         run: |
           rm -rf ~/.cache/huggingface ~/.cache/modelscope
@@ -43,6 +37,18 @@ jobs:
           for f in ['voxcpm2-decoder.onnx','voxcpm2-decoder.onnx.data','voxcpm2-audio-decoder.onnx','voxcpm2-audio-encoder.onnx','tokenizer.json']:
               print(d('soniqo/VoxCPM2-ONNX', f, local_dir='m'))"
           df -h / | tail -1
+      - name: ONNX full precision (FP16 weights, no folding), kosay's loop
+        env:
+          NO_FOLD: "1"
+          ONLY: "en,tn"
+        run: |
+          python split.py m/voxcpm2-decoder.onnx
+          mv m/voxcpm2-prefill.q8.onnx m/voxcpm2-prefill.fp16.onnx; mv m/voxcpm2-step.q8.onnx m/voxcpm2-step.fp16.onnx
+          python onnxrun.py m voxcpm2-prefill.fp16.onnx voxcpm2-step.fp16.onnx onnx-fp16
+      - uses: actions/upload-artifact@v4
+        with:
+          name: onnx-fp16-audio
+          path: tools/voxcpm-compare/out
       - name: Convert to 8-bit (same tools as the app)
         run: |
           python q8.py m/voxcpm2-decoder.onnx m/voxcpm2-decoder.q8.onnx

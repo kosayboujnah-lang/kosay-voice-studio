@@ -5,7 +5,11 @@ import numpy as np, soundfile as sf, onnxruntime as ort
 import kvs_voxcpm as voxcpm
 folder, pre_name, step_name, tag = sys.argv[1:5]
 texts = json.load(open("texts.json", encoding="utf-8"))
+if os.environ.get("ONLY"): texts = {k: v for k, v in texts.items() if k in os.environ["ONLY"].split(",")}
 opt = ort.SessionOptions(); opt.intra_op_num_threads = 4
+import os
+if os.environ.get("NO_FOLD"):  # keep FP16 weights + runtime Cast: fits the runner RAM (slow, diagnostic only)
+    opt.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
 tok = voxcpm.Tokenizer(f"{folder}/tokenizer.json")
 
 
@@ -39,7 +43,7 @@ m.prefill = PreProxy(); m.step = StepProxy()
 m.prefill_out = [o.name for o in pre.get().get_outputs()]; pre.drop()
 m.step_out = [o.name for o in step.get().get_outputs()]; step.drop()
 for key, text in texts.items():
-    for seed in (1, 2):
+    for seed in ((1,) if os.environ.get("NO_FOLD") else (1, 2)):
         t = time.time()
         pcm = m.synthesize_part(text, (np.zeros((0, 256), np.float32), None), seed=seed)
         sf.write(f"out/{tag}-{key}-s{seed}.wav", pcm, 48000)
