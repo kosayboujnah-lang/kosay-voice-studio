@@ -26,8 +26,8 @@ jobs:
           python-version: "3.12"
       - name: Install
         run: |
-          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q voxcpm==2.0.3 soundfile onnx onnxruntime==1.22.1 numpy huggingface_hub
+          pip install -q torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q voxcpm==2.0.3 torch==2.8.0 torchaudio==2.8.0 --extra-index-url https://download.pytorch.org/whl/cpu soundfile onnx onnxruntime==1.22.1 numpy huggingface_hub
           mkdir -p out
       - name: Official VoxCPM2 (PyTorch)
         run: python official.py
