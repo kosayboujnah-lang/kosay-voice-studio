@@ -1,6 +1,6 @@
 ; Kosay Voice Studio installer (Inno Setup 6). Per-user install: no admin rights needed.
 #define AppName "Kosay Voice Studio"
-#define AppVersion "2.0.0"
+#define AppVersion "2.1.0"
 [Setup]
 AppId={{6B2C7F4E-3E0A-4C3B-9C55-4B1F0A7D2C11}
 AppName={#AppName}

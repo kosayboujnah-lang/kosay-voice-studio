@@ -44,6 +44,7 @@ class Request:
     speed: float
     pitch: float
     style: str
+    clone: str = ""  # id of a personal voice (local tone colour), optional
 
 
 def read_number(value, name, minimum, maximum):
@@ -72,7 +73,10 @@ def parse_request(data):
         raise SpeechError("هذه النبرة غير متوفرة للصوت المختار.")
     speed = read_number(data.get("speed", 1), "السرعة", 0.65, 1.6)
     pitch = read_number(data.get("pitch", 0), "الطبقة", -6, 6)
-    return Request(text, voice, speed, pitch, style)
+    clone = data.get("clone") or ""
+    if clone and (not isinstance(clone, str) or not re.fullmatch(r"[0-9a-f]{32}", clone) or not (CLONES_DIR / clone / "timbre.npy").is_file()):
+        raise SpeechError("الصوت الشخصي غير موجود. اختره من جديد.")
+    return Request(text, voice, speed, pitch, style, clone)
 
 
 def model_files_ready():
@@ -326,6 +330,32 @@ def assemble(chunks, sample_rate, pause):
     return np.concatenate(trimmed)
 
 
+# Felfoul's own timbre (v2.1): a voice fingerprint (256 numbers) taken from the character's reference recording.
+# The recording itself is private and never shipped; only this fingerprint is.
+FELFOUL_TIMBRE = ROOT / "models" / "felfoul" / "timbre.npy"
+# Personal voices (cloned locally); the folder is set by server.py inside the user's data directory.
+CLONES_DIR = Path(os.environ.get("KOSAY_DATA_DIR", ROOT / "data")).resolve() / "voices"
+CLONE_POLISH = "highpass=f=70,lowpass=f=11000,deesser=i=0.3,acompressor=threshold=-20dB:ratio=2:attack=8:release=120"
+FELFOUL_POLISH = ("equalizer=f=3200:t=q:w=1.2:g=1.5,highpass=f=80,lowpass=f=11000,deesser=i=0.35,"
+                  "acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120")
+
+
+def with_timbre(audio, timbre_path, polish="", tau=0.3):
+    """Give generated speech another voice's tone colour (OpenVoice V2 via ONNX Runtime, CPU only)."""
+    import numpy as np
+    import clone
+    if not clone.available() or not Path(timbre_path).is_file():
+        return audio
+    se = np.load(timbre_path)
+    src = clone.resample(audio, SAMPLE_RATE, clone.SR)
+    out = clone.convert(src, se, tau)
+    args = ["-protocol_whitelist", "pipe", "-f", "f32le", "-ar", str(clone.SR), "-ac", "1", "-i", "pipe:0"]
+    if polish:
+        args += ["-af", polish]
+    args += ["-ar", str(SAMPLE_RATE), "-f", "f32le", "pipe:1"]
+    return np.frombuffer(ffmpeg(args, out.astype("<f4").tobytes()), dtype="<f4").copy()
+
+
 def generate(request):
     import numpy as np
 
@@ -335,6 +365,7 @@ def generate(request):
     if request.voice.id == "felfoul":
         chunks = felfoul_chunks(request, speed, shift, request.voice.expression * expression)
         audio = assemble(chunks, SAMPLE_RATE, pause)
+        audio = with_timbre(audio, FELFOUL_TIMBRE, FELFOUL_POLISH)
     elif request.voice.model == "arabic":
         chunks = arabic_chunks(request, speed, shift, request.voice.expression * expression)
         audio = assemble(chunks, SAMPLE_RATE, pause)
@@ -347,6 +378,8 @@ def generate(request):
             args += ["-af", f"rubberband=pitch={ratio:.7f}:formant=preserved"]
         args += ["-ar", str(SAMPLE_RATE), "-f", "f32le", "pipe:1"]
         audio = np.frombuffer(ffmpeg(args, audio.astype("<f4").tobytes()), dtype="<f4").copy()
+    if request.clone:
+        audio = with_timbre(audio, CLONES_DIR / request.clone / "timbre.npy", CLONE_POLISH)
     if not audio.size or not np.isfinite(audio).all():
         raise SpeechError("تعذّر توليد موجة صوتية صالحة لهذا النص.")
     peak = float(np.max(np.abs(audio)))

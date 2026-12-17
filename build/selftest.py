@@ -8,4 +8,12 @@ for vid, text in [("adam", "مرحبا بكم."), ("felfoul", "عسلامة!"), 
     t = time.time(); a = engine.generate(engine.parse_request({"text": text, "voice": vid}))
     mp3 = engine.export_audio(engine.wav_bytes(a), "mp3")
     print(vid, round(len(a) / engine.SAMPLE_RATE, 2), "s audio,", len(mp3), "mp3 bytes,", round(time.time() - t, 1), "s")
+# v2.1: Felfoul timbre + a personal voice made from generated speech, then deleted
+import clone, clones
+assert clone.available(), "OpenVoice ONNX missing"
+a = engine.generate(engine.parse_request({"text": "هذا تسجيل تجريبي طويل شوية باش نجرّبو الصوت الشخصي في البرنامج. نقرا جمل متنوّعة بهدوء ووضوح، باش البرنامج يعرف نبرة الصوت مليح.", "voice": "hakim"}))
+v = clones.create("selftest", engine.wav_bytes(a))
+t = time.time(); b = engine.generate(engine.parse_request({"text": "عسلامة!", "voice": "felfoul", "clone": v["id"]}))
+print("clone", round(len(b) / engine.SAMPLE_RATE, 2), "s audio,", round(time.time() - t, 1), "s")
+clones.delete(v["id"]); assert not clones.list(), "delete failed"
 print("ALL OK")

@@ -207,3 +207,16 @@ body.app .section{padding-top:18px}body.app #studio{padding-top:18px}
 @media (max-width:980px){.hero-grid,.studio,.download{grid-template-columns:1fr}.hero-art{order:-1}.hero-card{width:min(300px,80%)}.nav{display:none}}
 @media (max-width:600px){.top-inner{min-height:62px}.brand small{display:none}.top-actions .btn{display:none}.stats{gap:18px}.btn-xl{width:100%;font-size:17px;white-space:normal}.history-list li{flex-direction:column;align-items:stretch}.cta-row .btn{width:100%}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* personal voices */
+.clone{margin-top:14px;padding-top:6px;border-top:1px dashed var(--line2)}
+.clone .tag{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(46,212,122,.15);color:#2ED47A}
+.clone-new{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+.clone-new summary{cursor:pointer;font-weight:800}
+.clone-new input[type=text],.clone-new input:not([type]){padding:9px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--text);font:inherit}
+.clone-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:10px 0}
+.clone-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.clone-list li{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.clone-list li>span{display:grid;flex:1;min-width:0}
+.clone-list .danger{color:#FF6B6B}

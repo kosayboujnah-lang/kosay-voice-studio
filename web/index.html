@@ -114,6 +114,24 @@
             <button type="button" class="btn btn-ghost btn-sm" id="voice-sample">▶ العيّنة</button></div>
           <label class="field" for="style">نبرة الأداء <select id="style"></select></label>
 
+          <div class="clone app-only" id="clone-box" hidden>
+            <div class="card-head"><h3>صوتي الشخصي</h3><span class="tag">محلّي 100%</span></div>
+            <label class="field" for="clone">طبّق صوتًا شخصيًا
+              <select id="clone"><option value="">بدون (الصوت الأصلي)</option></select></label>
+            <p class="muted small">الصوت المختار فوق يقرأ النص، ثمّ يأخذ نبرة الصوت الشخصي. كلّ المعالجة على جهازك، ولا يُرسل أيّ تسجيل إلى الإنترنت.</p>
+            <details class="clone-new"><summary>＋ أضف صوتًا جديدًا</summary>
+              <label class="field" for="clone-name">الاسم <input id="clone-name" maxlength="40" placeholder="صوتي"></label>
+              <div class="clone-row">
+                <button type="button" class="btn btn-ghost btn-sm" id="clone-rec">● سجّل (10–30 ث)</button>
+                <label class="btn btn-ghost btn-sm">📁 اختر ملفًا<input type="file" id="clone-file" accept="audio/*" hidden></label>
+              </div>
+              <small class="muted" id="clone-status">تكلّم بصوت واضح وهادئ، دون موسيقى أو ضجيج.</small>
+              <label class="check"><input type="checkbox" id="clone-consent"> هذا صوتي، أو لديّ إذن صريح من صاحبه باستعماله.</label>
+              <button type="button" class="btn btn-yellow btn-sm" id="clone-save" disabled>احفظ الصوت الشخصي</button>
+            </details>
+            <ul class="clone-list" id="clone-list"></ul>
+          </div>
+
           <div class="card-head"><h3>إعدادات جاهزة</h3></div>
           <div class="presets" id="presets"></div>
 

@@ -1,0 +1,84 @@
+# Builds the Windows installer from this repository and pinned upstream files (build/components.json),
+# runs the self-test, and, once the SignPath Foundation project is set up, sends it to SignPath for signing.
+name: build-windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Assemble stage (downloads are hash-checked)
+        run: python build/assemble.py build/stage
+
+      - name: Self-test with the bundled Python
+        shell: pwsh
+        run: |
+          $stage = Resolve-Path build/stage
+          & "$stage\python\python.exe" build/selftest.py "$stage"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Remove-Item -Recurse -Force "$env:TEMP\kvs-selftest" -ErrorAction SilentlyContinue
+          Get-ChildItem $stage -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
+
+      - name: Compile launcher
+        shell: pwsh
+        working-directory: build
+        run: |
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" -nologo -codepage:65001 -target:winexe `
+            -win32icon:stage\kvs.ico "-out:stage\Kosay Voice Studio.exe" Launcher.cs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Build installer
+        shell: pwsh
+        working-directory: build
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc /Q installer.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-ChildItem out\*.exe | ForEach-Object { "$($_.Name) $($_.Length) $((Get-FileHash $_ -Algorithm SHA256).Hash)" }
+
+      - name: Upload unsigned installer
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-unsigned
+          path: build/out/*.exe
+          compression-level: 0
+          retention-days: 14
+
+      # Enabled once the SignPath Foundation application is accepted: set the repository variable
+      # SIGNPATH_ORGANIZATION_ID and the secret SIGNPATH_API_TOKEN. Each request is approved by hand in SignPath.
+      - name: Sign with SignPath
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: kosay-voice-studio
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: build/signed
+
+      - name: Upload signed installer
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-signed
+          path: build/signed
+          compression-level: 0

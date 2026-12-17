@@ -18,6 +18,7 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 import engine
+import clones
 from voices import VOICES
 
 HOST = "127.0.0.1"
@@ -209,7 +210,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
         for key, value in headers:
             self.send_header(key, value)
         self.end_headers()
@@ -276,13 +277,17 @@ class Handler(BaseHTTPRequestHandler):
         storage = self.server.storage
         if path == "/v1/health":
             self.send_json(HTTPStatus.OK, {
-                "name": SERVICE_NAME, "version": "2.0.0",
+                "name": SERVICE_NAME, "version": "2.1.0",
                 "status": "ready" if engine.model_files_ready() else "setup_required",
                 "device": "cpu", "offline": True,
                 "formats": FORMATS if engine.FFMPEG else ("wav",), "max_characters": engine.TEXT_LIMIT,
             })
         elif path == "/v1/voices":
             self.send_json(HTTPStatus.OK, {"voices": [voice.public() for voice in VOICES]})
+        elif path == "/api/clones":
+            self.send_json(HTTPStatus.OK, {"available": clones.available(), "voices": clones.list()})
+        elif re.fullmatch(f"/api/clones/{TRACK_PATTERN}/recording", path):
+            self.serve_audio(clones.recording(path.split("/")[3]))
         elif path == "/api/state":
             self.send_json(HTTPStatus.OK, {"folder": str(storage.folder()), "history": storage.history()})
         elif re.fullmatch(f"/api/tracks/{TRACK_PATTERN}", path):
@@ -319,7 +324,8 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", "0"))
         except ValueError as error:
             raise RequestError(HTTPStatus.BAD_REQUEST, "حجم الطلب غير صالح.") from error
-        if not 0 < size <= (80 * 1024 * 1024 if self.path.startswith("/api/save") else 64 * 1024):
+        limit = 80 * 1024 * 1024 if self.path.startswith(("/api/save", "/api/clones/new")) else 64 * 1024
+        if not 0 < size <= limit:
             raise RequestError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "حجم الطلب غير مدعوم.")
         try:
             data = json.loads(self.rfile.read(size))
@@ -381,6 +387,18 @@ class Handler(BaseHTTPRequestHandler):
             if not wav.startswith(b"RIFF"):
                 raise RequestError(HTTPStatus.BAD_REQUEST, "ملف صوت غير صالح.")
             self.send_json(HTTPStatus.OK, {"path": str(store.save_audio(wav, fmt, str(body.get("name") or "kosay-voice")))})
+        elif path == "/api/clones/new":
+            import base64
+            if body.get("consent") is not True:
+                raise RequestError(HTTPStatus.BAD_REQUEST, "أكّد أنّ الصوت صوتك أو أنّ لديك إذنًا باستعماله.")
+            if not self.server.synthesis.acquire(blocking=False):
+                raise RequestError(HTTPStatus.CONFLICT, "المحرك مشغول. أعد المحاولة بعد لحظة.")
+            try:
+                self.send_json(HTTPStatus.CREATED, clones.create(str(body.get("name") or ""), base64.b64decode(body.get("audio") or "")))
+            finally:
+                self.server.synthesis.release()
+        elif path == "/api/clones/delete":
+            self.send_json(HTTPStatus.OK, clones.delete(str(body.get("id") or ""), str(body.get("part") or "all")))
         elif path == "/api/open-folder":
             os.startfile(str(store.folder()))
             self.send_json(HTTPStatus.OK, {"ok": True})

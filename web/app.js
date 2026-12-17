@@ -26,6 +26,7 @@ const FEATURES = [
   ["fr", "#B78CFF", "♪", "أصوات طبيعية متنوّعة", "خمسة أصوات فرنسية وخمسة إنجليزية بنبرات مختلفة.", "Pierre"],
   ["export", "#FF4747", "⬇", "MP3 وWAV", "استمع على الموجة التفاعلية ثمّ احفظ بالصيغة التي تريد.", "سليم"],
   ["offline", "#5EE6D0", "⌂", "تطبيق Windows دون إنترنت", "كلّ الأصوات تعمل محليًا، حتى على الأجهزة دون بطاقة رسومية.", "ياسمين"],
+  ["clone", "#FF7EB6", "☺", "صوتك الشخصي (Windows)", "سجّل صوتك أو ارفع ملفًا تملكه، وولّد كلامًا جديدًا بنبرتك. المعالجة على جهازك فقط.", "مريم"],
 ];
 
 let VOICES = [], current = null, lang = "ar", filter = "all", fx = { ...PRESETS.natural }, preset = "natural";
@@ -119,7 +120,7 @@ $("generate").onclick = async () => {
     let raw, rate, pitchRate = 1;
     if (APP) {
       setProgress(0.35, "جارٍ التوليد على جهازك…");
-      const track = await api("/api/generate", { text, voice: current.id, style, speed: Math.min(1.6, Math.max(0.65, fx.speed)), pitch: Math.max(-6, Math.min(6, fx.pitch)) });
+      const track = await api("/api/generate", { text, voice: current.id, style, clone: $("clone").value || undefined, speed: Math.min(1.6, Math.max(0.65, fx.speed)), pitch: Math.max(-6, Math.min(6, fx.pitch)) });
       ({ pcm: raw, rate } = await decodeUrl(`/api/audio/${track.id}`));
       history = (await api("/api/state")).history; renderHistory();
     } else {
@@ -286,3 +287,56 @@ $("about-text").textContent = APP
   lang = saved ? saved.group : "ar"; renderLangs(); fillVoices(); if (saved) { $("voice").value = saved.id; selectVoice(saved.id); }
   syncSliders(); renderGallery(); renderHistory(); reveal();
 })();
+
+// ---------- personal voices (app only, 100% local) ----------
+if (APP) {
+  let clip64 = null, rec = null, chunks = [], recTimer = 0;
+  const box = $("clone-box"), status = $("clone-status");
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const ready = () => ($("clone-save").disabled = !(clip64 && $("clone-consent").checked));
+  const toB64 = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.readAsDataURL(blob); });
+  const setClip = async (blob, label) => { clip64 = await toB64(blob); status.textContent = label; ready(); };
+  async function loadClones(keep) {
+    const d = await api("/api/clones").catch(() => null);
+    if (!d?.available) return;
+    box.hidden = false;
+    const sel = $("clone"), was = keep ?? sel.value;
+    sel.innerHTML = '<option value="">بدون (الصوت الأصلي)</option>' + d.voices.map((v) => `<option value="${v.id}">${esc(v.name)}</option>`).join("");
+    sel.value = d.voices.some((v) => v.id === was) ? was : "";
+    $("clone-list").innerHTML = d.voices.map((v) => `<li data-id="${v.id}"><span><b>${esc(v.name)}</b><small class="muted">${v.seconds} ث${v.has_recording ? "" : " · التسجيل محذوف"}</small></span>
+      ${v.has_recording ? '<button type="button" class="btn btn-ghost btn-sm" data-act="play" aria-label="استمع إلى التسجيل">▶</button><button type="button" class="btn btn-ghost btn-sm" data-act="rec" title="احذف التسجيل واحتفظ بالصوت">🗑 التسجيل</button>' : ""}
+      <button type="button" class="btn btn-ghost btn-sm danger" data-act="all" title="احذف الصوت الشخصي نهائيًا">🗑 الصوت</button></li>`).join("");
+  }
+  $("clone-consent").onchange = ready;
+  $("clone-file").onchange = (e) => { const f = e.target.files[0]; if (f) setClip(f, `الملف: ${f.name}`); };
+  $("clone-rec").onclick = async () => {
+    if (rec) { rec.stop(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      chunks = []; rec = new MediaRecorder(stream);
+      rec.ondataavailable = (e) => chunks.push(e.data);
+      rec.onstop = () => { stream.getTracks().forEach((t) => t.stop()); clearTimeout(recTimer); rec = null; $("clone-rec").textContent = "● أعد التسجيل"; setClip(new Blob(chunks, { type: chunks[0]?.type || "audio/webm" }), "تمّ التسجيل ✓"); };
+      rec.start(); $("clone-rec").textContent = "■ أوقف التسجيل"; status.textContent = "جارٍ التسجيل… اقرأ أيّ نصّ بصوت طبيعي.";
+      recTimer = setTimeout(() => rec?.stop(), 30000);
+    } catch { notice("تعذّر الوصول إلى الميكروفون. اختر ملفًا بدلًا من ذلك.", true); }
+  };
+  $("clone-save").onclick = async () => {
+    $("clone-save").disabled = true; status.textContent = "جارٍ تحليل الصوت…";
+    try {
+      const v = await api("/api/clones/new", { name: $("clone-name").value, audio: clip64, consent: $("clone-consent").checked });
+      clip64 = null; $("clone-consent").checked = false; $("clone-name").value = ""; status.textContent = "تمّ حفظ الصوت ✓";
+      $("clone-box").querySelector("details").open = false; await loadClones(v.id); notice(`أُضيف الصوت «${v.name}». اختر صوتًا من فوق ثمّ ولّد.`);
+    } catch (e) { status.textContent = e.message; notice(e.message, true); } finally { ready(); }
+  };
+  const player = new Audio();
+  $("clone-list").onclick = async (e) => {
+    const b = e.target.closest("button[data-act]"); if (!b) return;
+    const id = b.closest("li").dataset.id, act = b.dataset.act;
+    if (act === "play") { player.src = `/api/clones/${id}/recording`; player.play(); return; }
+    if (act === "all" && !confirm("حذف هذا الصوت الشخصي وتسجيله نهائيًا من جهازك؟")) return;
+    if (act === "rec" && !confirm("حذف التسجيل الأصلي؟ يبقى الصوت الشخصي قابلًا للاستعمال.")) return;
+    await api("/api/clones/delete", { id, part: act === "rec" ? "recording" : "all" }).catch((err) => notice(err.message, true));
+    loadClones();
+  };
+  loadClones();
+}

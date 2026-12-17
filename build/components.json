@@ -1,0 +1,124 @@
+{
+ "files": [
+  {
+   "path": "models/english/voice.onnx",
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ljspeech/medium/en_US-ljspeech-medium.onnx",
+   "sha256": "6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22"
+  },
+  {
+   "path": "models/en_joe/voice.onnx",
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/joe/medium/en_US-joe-medium.onnx",
+   "sha256": "abf4b998e34045cbd00eaf050de2de620f81ded6eb8b85a24b022a1c2b3f08d2"
+  },
+  {
+   "path": "models/en_john/voice.onnx",
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/john/medium/en_US-john-medium.onnx",
+   "sha256": "789c6c875726e627ddee93d51d8727859abe9c091c3d141591f4b83c2072e988"
+  },
+  {
+   "path": "models/en_kathleen/voice.onnx",
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/kathleen/medium/en_US-kathleen-medium.onnx",
+   "sha256": "173115e17ff8efb7aa895a4957fb0bccf7c6d9048d82f8c5821902a68f959cc3"
+  },
+  {
+   "path": "models/en_kristin/voice.onnx",
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/kristin/medium/en_US-kristin-medium.onnx",
+   "sha256": "5849957f929cbf720c258f8458692d6103fff2f0e3d3b19c8259474bb06a18d4"
+  },
+  {
+   "path": "models/french/voice.onnx",
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
+   "sha256": "b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef"
+  },
+  {
+   "path": "models/fr_mls/voice.onnx",
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/mls/medium/fr_FR-mls-medium.onnx",
+   "sha256": "0ed223f78466917f2bae05ee90096ce69ab1fdeb251f55590d0e7422d234e162"
+  },
+  {
+   "path": "models/fr_upmc/voice.onnx",
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx",
+   "sha256": "5fb1f33170653efe62f5d209d7c89743c5402e24e6010cb0b66cd39ec836e315"
+  },
+  {
+   "path": "models/clartts/voice.onnx",
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx",
+   "sha256": "51b34b7b88800a6c76ec6e7ea9a6f968b7c8a76803ca7cf4410b0fc801bc8a09"
+  },
+  {
+   "path": "models/arabic/onnx/model.onnx",
+   "url": "https://huggingface.co/oddadmix/tiny-voca-arabic-v2.1/resolve/main/onnx/model.onnx",
+   "sha256": "5e4d26c9188345142080dd84f1382678e8ec066798bdf36607a42ad23ab2d1ca"
+  },
+  {
+   "path": "models/felfoul/onnx/model.onnx",
+   "url": "https://huggingface.co/oddadmix/tiny-voca-neural-levantine-code-switching/resolve/main/onnx/model.onnx",
+   "sha256": "bb1be0bd7bac8fc0ad43a1d3cf7b55886640c618e9b0dea6bfa20a1444fc410f"
+  },
+  {
+   "path": "catt_tashkeel/onnx_models/ed_model/encoder.onnx",
+   "url": "https://huggingface.co/spaces/oddadmix/tiny-voca-neural-levantine-code-switching/resolve/main/catt_tashkeel/onnx_models/ed_model/encoder.onnx",
+   "sha256": "988a91ec817bc50a7857a9851a5edd80d6a4c2f594b7ba6fea615b4ebe336590"
+  },
+  {
+   "path": "catt_tashkeel/onnx_models/ed_model/decoder.onnx",
+   "url": "https://huggingface.co/spaces/oddadmix/tiny-voca-neural-levantine-code-switching/resolve/main/catt_tashkeel/onnx_models/ed_model/decoder.onnx",
+   "sha256": "9ab419f6e48b25f81e08e64479fc1caa6921a88dbba9932a901fc64ce8cf1240"
+  },
+  {
+   "path": "models/openvoice/converter.onnx",
+   "url": "https://github.com/kosayboujnah-lang/kosay-voice-studio/releases/download/models-openvoice-v2/converter.onnx",
+   "sha256": "bfc26b2f36bc69e60b11316f3a6621b182154c5f73abe26373085764991ac84d"
+  },
+  {
+   "path": "models/openvoice/ref_encoder.onnx",
+   "url": "https://github.com/kosayboujnah-lang/kosay-voice-studio/releases/download/models-openvoice-v2/ref_encoder.onnx",
+   "sha256": "c137e3b814fa0f3c80f6f0c8d8aa64970726d2daf07f8b5711eeeba837ef38b8"
+  }
+ ],
+ "archives": [
+  {
+   "name": "python",
+   "url": "https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip",
+   "extract_to": "python",
+   "check": {
+    "python.exe": "7c2fc2b303a4ee3cc14cc17b47bc6e8bca98c78792edd123b846a560da44b203",
+    "python313.dll": "26026530507a7389e7892ce130e7c1753b32a2df03ec3721d45ad8c1705d40eb"
+   }
+  },
+  {
+   "name": "ffmpeg",
+   "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip",
+   "check": {
+    "bin/ffmpeg.exe": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"
+   },
+   "find": {
+    "ffmpeg.exe": "bin/ffmpeg.exe"
+   }
+  }
+ ],
+ "pip": {
+  "runtime": [
+   "onnxruntime==1.32.0",
+   "piper-tts==1.9.2",
+   "numpy==2.5.5",
+   "protobuf==7.37.0",
+   "flatbuffers==26.12.11",
+   "packaging==26.4",
+   "pathvalidate==3.3.1"
+  ],
+  "felfoul_runtime": [
+   "praat-parselmouth==0.4.7"
+  ],
+  "webview_lib": [
+   "pywebview==6.2.1",
+   "pythonnet==3.2.1",
+   "clr_loader==0.3.1",
+   "bottle==0.13.5",
+   "cffi==2.1.1",
+   "pycparser==3.12",
+   "proxy_tools==0.1.0",
+   "typing_extensions==4.16.0"
+  ]
+ }
+}
