@@ -40,10 +40,11 @@ jobs:
       - name: ONNX full precision (FP16 weights, no folding), kosay's loop
         env:
           NO_FOLD: "1"
-          ONLY: "en,tn"
+          ONLY: "en"
         run: |
           python split.py m/voxcpm2-decoder.onnx
           mv m/voxcpm2-prefill.q8.onnx m/voxcpm2-prefill.fp16.onnx; mv m/voxcpm2-step.q8.onnx m/voxcpm2-step.fp16.onnx
+          (while sleep 30; do free -m | sed -n 2p; done) &
           python onnxrun.py m voxcpm2-prefill.fp16.onnx voxcpm2-step.fp16.onnx onnx-fp16
       - uses: actions/upload-artifact@v4
         with:

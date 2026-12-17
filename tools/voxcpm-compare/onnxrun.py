@@ -10,6 +10,7 @@ opt = ort.SessionOptions(); opt.intra_op_num_threads = 4
 import os
 if os.environ.get("NO_FOLD"):  # keep FP16 weights + runtime Cast: fits the runner RAM (slow, diagnostic only)
     opt.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+    opt.enable_cpu_mem_arena = False; opt.enable_mem_pattern = False
 tok = voxcpm.Tokenizer(f"{folder}/tokenizer.json")
 
 
