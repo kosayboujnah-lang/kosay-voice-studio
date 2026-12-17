@@ -241,7 +241,7 @@ jobs:
           $cmd = (Get-ItemProperty $env:KEY).QuietUninstallString; "running: $cmd"
           Start-Process -FilePath "$env:APP\python\pythonw.exe" -ArgumentList "`"$env:APP\uninstall.py`"","--silent" -Wait
           for ($i = 0; $i -lt 30 -and (Test-Path $env:APP); $i++) { Start-Sleep 1 }
-          if (Test-Path $env:APP) { throw "program folder not removed" }
+          if (Test-Path $env:APP) { Get-ChildItem -Recurse $env:APP | Select-Object -First 20 FullName; throw "program folder not removed" }
           if (Test-Path $env:KEY) { throw "Apps entry not removed" }
           if (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Kosay Voice Studio.lnk") { throw "shortcut not removed" }
           if (-not (Test-Path "$env:LOCALAPPDATA\Kosay Voice Studio\voices\0123456789abcdef0123456789abcdef\meta.json")) { throw "user data removed" }

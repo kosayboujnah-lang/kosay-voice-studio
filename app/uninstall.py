@@ -68,10 +68,15 @@ def main():
     if remove_data:
         shutil.rmtree(DATA, ignore_errors=True)
 
-    # This Python runs from the program folder, so cmd.exe removes the folder once we have exited.
-    command = f'ping -n 3 127.0.0.1 >nul & rmdir /s /q "{APP}"'
-    subprocess.Popen(["cmd.exe", "/c", command], cwd=str(APP.parent),
-                     creationflags=0x08000000 | 0x00000008)  # CREATE_NO_WINDOW | DETACHED_PROCESS
+    # Remove everything except the running Python now; cmd.exe removes the rest once this process has exited.
+    for item in APP.iterdir():
+        if item.name != "python":
+            shutil.rmtree(item, ignore_errors=True) if item.is_dir() else item.unlink(missing_ok=True)
+    # A plain string: a list would be re-quoted with \" which cmd.exe does not understand.
+    command = (f'cmd.exe /d /c "for /l %i in (1,1,15) do (if exist "{APP}" (ping -n 2 127.0.0.1 >nul '
+               f'& rmdir /s /q "{APP}"))"')
+    subprocess.Popen(command, cwd=str(APP.parent), close_fds=True,
+                     creationflags=0x08000000 | 0x00000200)  # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
     if not silent:
         ask("أُزيل Kosay Voice Studio." + ("" if remove_data else "\nأصواتك وإعداداتك محفوظة.") +
             "\n\nKosay Voice Studio was removed.", MB_ICONINFO)
