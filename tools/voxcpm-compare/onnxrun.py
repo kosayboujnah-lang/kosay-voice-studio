@@ -1,6 +1,6 @@
 """Same texts through the ONNX graphs with kosay's port (voxcpm.py). Sessions are loaded one at a time to fit RAM.
 python onnxrun.py <folder> <prefill.onnx> <step.onnx> <tag>"""
-import gc, json, sys, time
+import gc, json, os, sys, time
 import numpy as np, soundfile as sf, onnxruntime as ort
 import kvs_voxcpm as voxcpm
 folder, pre_name, step_name, tag = sys.argv[1:5]
