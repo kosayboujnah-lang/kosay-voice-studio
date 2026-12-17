@@ -4,8 +4,8 @@ using System; using System.Diagnostics; using System.IO; using System.Windows.Fo
 [assembly: System.Reflection.AssemblyProduct("Kosay Voice Studio")]
 [assembly: System.Reflection.AssemblyCompany("Kosay Studio")]
 [assembly: System.Reflection.AssemblyCopyright("Kosay Studio")]
-[assembly: System.Reflection.AssemblyVersion("2.1.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("2.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("2.2.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.2.1.0")]
 static class Launcher {
   [STAThread] static void Main() {
     string dir = AppDomain.CurrentDomain.BaseDirectory;

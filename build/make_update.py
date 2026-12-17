@@ -42,12 +42,28 @@ def scan(stage):
     return files
 
 
+def sign(manifest_path, key_path):
+    raw = manifest_path.read_bytes()
+    secret = bytes.fromhex(key_path.read_text().strip())
+    signature = ed25519.sign(secret, raw)
+    assert ed25519.verify(ed25519.public_key(secret), raw, signature)
+    Path(str(manifest_path) + ".sig").write_text(signature.hex() + "\n")
+    print("signed", manifest_path.name, "with public key", ed25519.public_key(secret).hex())
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage"); ap.add_argument("version")
-    ap.add_argument("--previous", required=True); ap.add_argument("--key", required=True)
-    ap.add_argument("--changelog", required=True); ap.add_argument("--out", required=True)
+    ap.add_argument("stage", nargs="?"); ap.add_argument("version", nargs="?")
+    ap.add_argument("--previous"); ap.add_argument("--key")
+    ap.add_argument("--changelog"); ap.add_argument("--out")
+    ap.add_argument("--sign", metavar="UPDATE_MANIFEST", help="only sign an update-manifest.json built without --key")
     args = ap.parse_args()
+    if args.sign:
+        if not args.key:
+            sys.exit("--sign needs --key")
+        return sign(Path(args.sign), Path(args.key))
+    if not (args.stage and args.version and args.previous and args.changelog and args.out):
+        ap.error("stage, version, --previous, --changelog and --out are required")
     stage, out = Path(args.stage).resolve(), Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
 
@@ -91,10 +107,11 @@ def main():
                            "url": f"{GH}/v{args.version}/KosayVoiceStudio-Setup-{args.version}.exe"},
     }
     raw = json.dumps(manifest, ensure_ascii=False, indent=1).encode("utf-8")
-    secret = bytes.fromhex(Path(args.key).read_text().strip())
     (out / "update-manifest.json").write_bytes(raw)
-    (out / "update-manifest.json.sig").write_text(ed25519.sign(secret, raw).hex() + "\n")
-    assert ed25519.verify(ed25519.public_key(secret), raw, bytes.fromhex((out / "update-manifest.json.sig").read_text().strip()))
+    if args.key:
+        sign(out / "update-manifest.json", Path(args.key))
+    else:
+        print("update-manifest.json is NOT signed yet: run make_update.py --sign <it> --key <private key> before publishing")
     print(f"{len(files)} files; changed since any earlier release: {len(changed)} "
           f"({len(in_delta)} in {name}, {package.stat().st_size // 1024} KB; {len(changed) - len(in_delta)} by URL); "
           f"patch installer files: {len(since_last)}")

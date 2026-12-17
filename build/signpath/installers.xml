@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "installers": the GitHub artifact "installers-unsigned" (a zip) holding
+     KosayVoiceStudio-Setup-<v>.exe and KosayVoiceStudio-Update-<v>.exe. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file-set>
+      <include path="KosayVoiceStudio-*.exe" min-matches="2" max-matches="2"/>
+      <for-each>
+        <authenticode-sign/>
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>

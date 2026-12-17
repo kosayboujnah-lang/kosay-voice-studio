@@ -9,7 +9,13 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 APP_FILES = ["engine.py", "server.py", "desktop.py", "voices.py", "felfoul.py", "clone.py", "clones.py",
-             "updater.py", "ed25519.py", "version.py"]
+             "updater.py", "ed25519.py", "version.py", "uninstall.py"]
+
+
+# Console tools and 32-bit DLLs installed by pip that the app never runs: removed so the package holds no
+# unsigned program it does not need (Smart App Control). The selftest checks the app still works without them.
+UNUSED = ["runtime/bin", "webview_lib/bin", "webview_lib/clr_loader/ffi/dlls/x86",
+          "webview_lib/webview/lib/WebBrowserInterop.x86.dll"]
 
 
 def sha256(path):
@@ -79,6 +85,12 @@ def main():
     shutil.copytree(REPO / "build" / "vendor", stage, dirs_exist_ok=True)
     shutil.copy2(REPO / "build" / "LICENSES.txt", stage / "LICENSES.txt")
     shutil.copy2(REPO / "LICENSE", stage / "LICENSE.txt")
+    for rel in UNUSED:
+        target = stage / rel
+        if target.is_dir():
+            shutil.rmtree(target)
+        elif target.exists():
+            target.unlink()
     for junk in stage.rglob("__pycache__"):
         shutil.rmtree(junk, ignore_errors=True)
     shutil.rmtree(tmp, ignore_errors=True)

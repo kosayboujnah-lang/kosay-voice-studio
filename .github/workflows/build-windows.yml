@@ -1,5 +1,13 @@
-# Builds the Windows installer from this repository and pinned upstream files (build/components.json),
-# runs the self-test, and, once the SignPath Foundation project is set up, sends it to SignPath for signing.
+# Builds the full installer and the small Update installer from this repository and pinned upstream files
+# (build/components.json), signs them with SignPath once the SignPath Foundation project is set up, and tests
+# a fresh install, an update from the last release (no data loss) and uninstalling on a clean Windows runner.
+#
+# Signing (Authenticode, timestamped by SignPath) runs when the repository variable SIGNPATH_ORGANIZATION_ID and
+# the secret SIGNPATH_API_TOKEN exist; each request is approved by hand in SignPath. Two rounds:
+#   1. app-binaries: our own program file inside the package (Kosay Voice Studio.exe), before the installers are built;
+#   2. installers: KosayVoiceStudio-Setup-<v>.exe and KosayVoiceStudio-Update-<v>.exe.
+# The update list (update-manifest.json) is signed with Ed25519 afterwards on the release machine: the private key
+# is never on GitHub (python build/make_update.py --sign update-manifest.json --key <key>).
 name: build-windows
 
 on:
@@ -11,16 +19,28 @@ permissions:
   contents: read
   actions: read
 
+env:
+  SIGN: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+
 jobs:
   build:
     runs-on: windows-2022
-    timeout-minutes: 90
+    timeout-minutes: 120
+    outputs:
+      version: ${{ steps.v.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+
+      - id: v
+        shell: pwsh
+        run: |
+          $v = python -c "import sys; sys.path.insert(0, 'app'); import version; print(version.VERSION)"
+          "version=$v" | Out-File -Append $env:GITHUB_OUTPUT
+          "version $v, signing enabled: $env:SIGN"
 
       - name: Assemble stage (downloads are hash-checked)
         run: python build/assemble.py build/stage
@@ -34,51 +54,215 @@ jobs:
           Remove-Item -Recurse -Force "$env:TEMP\kvs-selftest" -ErrorAction SilentlyContinue
           Get-ChildItem $stage -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
 
-      - name: Compile launcher
+      - name: Compile launcher (kept for shortcuts made by 2.2.0 and older)
         shell: pwsh
         working-directory: build
         run: |
           & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" -nologo -codepage:65001 -target:winexe `
             -win32icon:stage\kvs.ico "-out:stage\Kosay Voice Studio.exe" Launcher.cs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force app-binaries | Out-Null
+          Copy-Item "stage\Kosay Voice Studio.exe" app-binaries\
 
-      - name: Build installer
-        shell: pwsh
-        working-directory: build
-        run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
-          & $iscc /Q installer.iss
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Get-ChildItem out\*.exe | ForEach-Object { "$($_.Name) $($_.Length) $((Get-FileHash $_ -Algorithm SHA256).Hash)" }
-
-      - name: Upload unsigned installer
-        id: unsigned
+      - name: Upload app binaries for signing
+        id: appbin
         uses: actions/upload-artifact@v4
         with:
-          name: installer-unsigned
-          path: build/out/*.exe
-          compression-level: 0
-          retention-days: 14
+          name: app-binaries-unsigned
+          path: build/app-binaries
+          retention-days: 7
 
-      # Enabled once the SignPath Foundation application is accepted: set the repository variable
-      # SIGNPATH_ORGANIZATION_ID and the secret SIGNPATH_API_TOKEN. Each request is approved by hand in SignPath.
-      - name: Sign with SignPath
-        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+      - name: Sign app binaries (SignPath round 1)
+        if: env.SIGN == 'true'
         uses: signpath/github-action-submit-signing-request@v1
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
           project-slug: kosay-voice-studio
           signing-policy-slug: release-signing
-          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          artifact-configuration-slug: app-binaries
+          github-artifact-id: ${{ steps.appbin.outputs.artifact-id }}
           wait-for-completion: true
-          output-artifact-directory: build/signed
+          output-artifact-directory: build/app-binaries-signed
 
-      - name: Upload signed installer
-        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+      - name: Put the signed app binaries into the package
+        if: env.SIGN == 'true'
+        shell: pwsh
+        working-directory: build
+        run: Copy-Item -Force "app-binaries-signed\Kosay Voice Studio.exe" "stage\Kosay Voice Studio.exe"
+
+      - name: Update files (manifest, delta package, patch)
+        shell: pwsh
+        working-directory: build
+        run: |
+          $v = "${{ steps.v.outputs.version }}"
+          python make_update.py stage $v --previous manifests --changelog "manifests\changelog-$v.json" --out "out\$v"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item -Recurse "out\$v\patch" out\patch
+
+      - name: Build installers
+        shell: pwsh
+        working-directory: build
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc /Q installer.iss; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $iscc /Q update.iss; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force installers | Out-Null
+          Move-Item out\*.exe installers\
+
+      - name: Upload installers for signing
+        id: inst
         uses: actions/upload-artifact@v4
         with:
-          name: installer-signed
-          path: build/signed
+          name: installers-unsigned
+          path: build/installers
           compression-level: 0
+          retention-days: 7
+
+      - name: Sign installers (SignPath round 2)
+        if: env.SIGN == 'true'
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: kosay-voice-studio
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: installers
+          github-artifact-id: ${{ steps.inst.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: build/installers-signed
+
+      - name: Check Authenticode signatures and timestamps
+        shell: pwsh
+        working-directory: build
+        run: |
+          if ($env:SIGN -eq 'true') { Copy-Item -Force installers-signed\*.exe installers\ }
+          $files = @(Get-ChildItem installers\*.exe) + @(Get-Item "stage\Kosay Voice Studio.exe")
+          $bad = 0
+          foreach ($f in $files) {
+            $s = Get-AuthenticodeSignature $f.FullName
+            $ts = [bool]$s.TimeStamperCertificate
+            "{0}: {1}; signer: {2}; timestamp: {3}" -f $f.Name, $s.Status, $s.SignerCertificate.Subject, $ts
+            if ($s.Status -ne 'Valid' -or -not $ts) { $bad++ }
+          }
+          if ($env:SIGN -eq 'true' -and $bad) { throw "$bad file(s) not validly signed and timestamped" }
+          if ($env:SIGN -ne 'true') { "::warning::SignPath is not set up yet: these installers are UNSIGNED (test build only)" }
+
+      - name: Collect release files
+        shell: pwsh
+        working-directory: build
+        run: |
+          $v = "${{ steps.v.outputs.version }}"
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item installers\*.exe, "out\$v\KosayVoiceStudio-Update-$v.zip", "out\$v\update-manifest.json", "out\$v\manifest-$v.json" release\
+          Get-ChildItem release | ForEach-Object { "$($_.Name) $($_.Length) $((Get-FileHash $_ -Algorithm SHA256).Hash)" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: build/release
+          compression-level: 0
+          retention-days: 14
+
+  test:
+    needs: build
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      V: ${{ needs.build.outputs.version }}
+      KEY: HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B2C7F4E-3E0A-4C3B-9C55-4B1F0A7D2C11}_is1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: rel
+
+      - name: Install the last published release and add user data
+        shell: pwsh
+        run: |
+          gh release download --pattern "KosayVoiceStudio-Setup-*.exe" -D old
+          $old = Get-ChildItem old\*.exe | Select-Object -First 1
+          $p = Start-Process $old.FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -PassThru -Wait
+          if ($p.ExitCode) { throw "install failed $($p.ExitCode)" }
+          $app = (Get-ItemProperty $env:KEY).InstallLocation
+          "installed $((Get-ItemProperty $env:KEY).DisplayVersion) from $($old.Name) at $app"
+          "APP=$app" | Out-File -Append $env:GITHUB_ENV
+          $data = "$env:LOCALAPPDATA\Kosay Voice Studio\voices\0123456789abcdef0123456789abcdef"
+          New-Item -ItemType Directory -Force $data | Out-Null
+          Set-Content "$data\meta.json" '{"id":"0123456789abcdef0123456789abcdef","name":"keep-me","seconds":9}'
+
+      - name: Apply the Update installer
+        shell: pwsh
+        run: |
+          $p = Start-Process "rel\KosayVoiceStudio-Update-$env:V.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -PassThru -Wait
+          if ($p.ExitCode) { throw "update failed $($p.ExitCode)" }
+          $k = Get-ItemProperty $env:KEY
+          "now $($k.DisplayVersion); uninstall: $($k.UninstallString)"
+          if ($k.DisplayVersion -ne $env:V) { throw "version not updated" }
+          if ($k.UninstallString -notlike '*pythonw.exe*uninstall.py*') { throw "uninstall entry not updated" }
+          if (Test-Path "$env:APP\unins000.exe") { throw "old unsigned uninstaller still there" }
+          if (Test-Path "$env:APP\runtime\bin") { throw "unused tools still there" }
+          $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Kosay Voice Studio.lnk")
+          "start menu shortcut: $($lnk.TargetPath) $($lnk.Arguments)"
+          if ($lnk.TargetPath -notlike '*\python\pythonw.exe') { throw "shortcut not switched to the signed pythonw.exe" }
+
+      - name: Verify every file against the new manifest and that user data was kept
+        shell: pwsh
+        run: |
+          & "$env:APP\python\python.exe" -c @"
+          import hashlib, json, os, sys
+          sys.path.insert(0, os.environ['APP'])
+          import updater
+          m = json.load(open(r'rel\update-manifest.json', encoding='utf-8')); bad = []
+          for p, info in m['files'].items():
+              f = os.path.join(os.environ['APP'], p)
+              if not os.path.isfile(f) or hashlib.sha256(open(f, 'rb').read()).hexdigest() != info['sha256']: bad.append(p)
+          print('files', len(m['files']), 'mismatched', len(bad), bad[:10]); assert not bad
+          assert updater.installed()[0] == m['version'] == os.environ['V']
+          print('delta package', m['delta']['size'], 'bytes,', len(m['delta']['files']), 'files')
+          "@
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (-not (Test-Path "$env:LOCALAPPDATA\Kosay Voice Studio\voices\0123456789abcdef0123456789abcdef\meta.json")) { throw "user data lost" }
+          "user data kept"
+
+      - name: Self-test of the updated app
+        shell: pwsh
+        run: |
+          & "$env:APP\python\python.exe" build/selftest.py "$env:APP"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Uninstall from "Apps" (keeps user data)
+        shell: pwsh
+        run: |
+          $cmd = (Get-ItemProperty $env:KEY).QuietUninstallString; "running: $cmd"
+          Start-Process -FilePath "$env:APP\python\pythonw.exe" -ArgumentList "`"$env:APP\uninstall.py`"","--silent" -Wait
+          for ($i = 0; $i -lt 30 -and (Test-Path $env:APP); $i++) { Start-Sleep 1 }
+          if (Test-Path $env:APP) { throw "program folder not removed" }
+          if (Test-Path $env:KEY) { throw "Apps entry not removed" }
+          if (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Kosay Voice Studio.lnk") { throw "shortcut not removed" }
+          if (-not (Test-Path "$env:LOCALAPPDATA\Kosay Voice Studio\voices\0123456789abcdef0123456789abcdef\meta.json")) { throw "user data removed" }
+          "uninstalled; user data kept"
+
+      - name: Fresh install of the full installer, then uninstall
+        shell: pwsh
+        run: |
+          $p = Start-Process "rel\KosayVoiceStudio-Setup-$env:V.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/TASKS=desktopicon" -PassThru -Wait
+          if ($p.ExitCode) { throw "install failed $($p.ExitCode)" }
+          $app = (Get-ItemProperty $env:KEY).InstallLocation.TrimEnd('\')
+          if (Test-Path "$app\unins000.exe") { throw "unsigned uninstaller generated" }
+          & "$app\python\python.exe" build/selftest.py "$app"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "--- executable files in the installed app ---"
+          $all = Get-ChildItem $app -Recurse -File -Include *.exe,*.dll,*.pyd | ForEach-Object { Get-AuthenticodeSignature $_.FullName }
+          $all | Group-Object Status | ForEach-Object { "{0}: {1}" -f $_.Name, $_.Count }
+          $all | Where-Object { $_.Status -eq 'Valid' } | Group-Object { $_.SignerCertificate.GetNameInfo('SimpleName', $false) } | ForEach-Object { "  signed by {0}: {1}" -f $_.Name, $_.Count }
+          "unsigned:"; $all | Where-Object { $_.Status -ne 'Valid' } | ForEach-Object { "  " + $_.Path.Substring($app.Length + 1) }
+          Start-Process -FilePath "$app\python\pythonw.exe" -ArgumentList "`"$app\uninstall.py`"","--silent","--remove-data" -Wait
+          for ($i = 0; $i -lt 30 -and (Test-Path $app); $i++) { Start-Sleep 1 }
+          if (Test-Path $app) { throw "program folder not removed" }
+          if (Test-Path "$env:LOCALAPPDATA\Kosay Voice Studio") { throw "--remove-data did not remove user data" }
+          "fresh install, self-test and full uninstall OK"

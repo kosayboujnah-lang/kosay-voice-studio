@@ -3,9 +3,11 @@
 ; If copying fails, Inno Setup restores the files it already replaced.
 #define AppName "Kosay Voice Studio"
 #ifndef AppVersion
-  #define AppVersion "2.2.0"
+  #define AppVersion "2.2.1"
 #endif
 #define MinVersion "2.1.0"
+#define UninstallKey "Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B2C7F4E-3E0A-4C3B-9C55-4B1F0A7D2C11}_is1"
+#define RegKey "Software\Microsoft\Windows\CurrentVersion\Uninstall\{{6B2C7F4E-3E0A-4C3B-9C55-4B1F0A7D2C11}_is1"
 
 [Setup]
 AppId={{6B2C7F4E-3E0A-4C3B-9C55-4B1F0A7D2C11}
@@ -29,8 +31,7 @@ MinVersion=10.0
 OutputDir=out
 OutputBaseFilename=KosayVoiceStudio-Update-{#AppVersion}
 SetupIconFile=stage\kvs.ico
-UninstallDisplayIcon={app}\Kosay Voice Studio.exe
-UninstallDisplayName={#AppName}
+Uninstallable=no
 WizardStyle=modern
 WizardSmallImageFile=stage\kvs-logo-256.png
 Compression=lzma2/max
@@ -46,12 +47,17 @@ Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 [Files]
 Source: "out\patch\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
-[Run]
-Filename: "{app}\Kosay Voice Studio.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+#include "common.iss"
 
 [Code]
 const
-  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B2C7F4E-3E0A-4C3B-9C55-4B1F0A7D2C11}_is1';
+  UninstallKey = '{#UninstallKey}';
+
+// keep a desktop shortcut only where there was one
+function DesktopIconWanted(): Boolean;
+begin
+  Result := FileExists(ExpandConstant('{autodesktop}\{#AppName}.lnk'));
+end;
 
 function VersionToInt(V: String): Integer;
 var
@@ -74,7 +80,7 @@ begin
   Result := False;
   if not RegQueryStringValue(HKCU, UninstallKey, 'DisplayVersion', Installed) or
      not RegQueryStringValue(HKCU, UninstallKey, 'InstallLocation', Location) or
-     not FileExists(AddBackslash(Location) + 'Kosay Voice Studio.exe') then
+     not FileExists(AddBackslash(Location) + 'desktop.py') then
   begin
     MsgBox('Kosay Voice Studio is not installed on this computer. Download the full installer from kosay-studio.vercel.app/voice.' + #13#10 +
            'Kosay Voice Studio غير مثبّت على هذا الجهاز. نزّل المثبّت الكامل من الموقع.', mbError, MB_OK);

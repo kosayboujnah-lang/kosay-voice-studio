@@ -421,10 +421,11 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/update/rollback":
             self.send_json(HTTPStatus.OK, updater.rollback())
         elif path == "/api/update/restart":
-            launcher = engine.ROOT / "Kosay Voice Studio.exe"
-            if not launcher.is_file():
+            pythonw = engine.ROOT / "python" / "pythonw.exe"
+            if not pythonw.is_file():
                 raise RequestError(HTTPStatus.CONFLICT, "أغلق التطبيق وافتحه من جديد.")
-            subprocess.Popen([str(launcher)], cwd=str(engine.ROOT), creationflags=0x00000008 | 0x00000200)
+            subprocess.Popen([str(pythonw), str(engine.ROOT / "desktop.py")], cwd=str(engine.ROOT),
+                             creationflags=0x00000008 | 0x00000200)
             self.send_json(HTTPStatus.OK, {"restarting": True})
             Thread(target=lambda: (__import__("time").sleep(1.5), os._exit(0)), daemon=True).start()
         elif path == "/api/open-folder":

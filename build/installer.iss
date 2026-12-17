@@ -1,6 +1,10 @@
 ; Kosay Voice Studio installer (Inno Setup 6). Per-user install: no admin rights needed.
 #define AppName "Kosay Voice Studio"
-#define AppVersion "2.1.0"
+#ifndef AppVersion
+  #define AppVersion "2.2.1"
+#endif
+#define UninstallKey "Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B2C7F4E-3E0A-4C3B-9C55-4B1F0A7D2C11}_is1"
+#define RegKey "Software\Microsoft\Windows\CurrentVersion\Uninstall\{{6B2C7F4E-3E0A-4C3B-9C55-4B1F0A7D2C11}_is1"
 [Setup]
 AppId={{6B2C7F4E-3E0A-4C3B-9C55-4B1F0A7D2C11}
 AppName={#AppName}
@@ -22,8 +26,7 @@ MinVersion=10.0
 OutputDir=out
 OutputBaseFilename=KosayVoiceStudio-Setup-{#AppVersion}
 SetupIconFile=stage\kvs.ico
-UninstallDisplayIcon={app}\Kosay Voice Studio.exe
-UninstallDisplayName={#AppName}
+Uninstallable=no
 WizardStyle=modern
 WizardSmallImageFile=stage\kvs-logo-256.png
 Compression=lzma2/max
@@ -44,17 +47,14 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "stage\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
-[Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\Kosay Voice Studio.exe"; IconFilename: "{app}\kvs.ico"; AppUserModelID: "KosayStudio.KosayVoiceStudio"; Comment: "حوّل النص إلى صوت: مجاني وبدون إعلانات"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\Kosay Voice Studio.exe"; IconFilename: "{app}\kvs.ico"; AppUserModelID: "KosayStudio.KosayVoiceStudio"; Tasks: desktopicon
-
-[Run]
-Filename: "{app}\Kosay Voice Studio.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
-
-[UninstallDelete]
-Type: filesandordirs; Name: "{app}"
+#include "common.iss"
 
 [Code]
+function DesktopIconWanted(): Boolean;
+begin
+  Result := WizardIsTaskSelected('desktopicon');
+end;
+
 function WebView2Installed(): Boolean;
 var v: String;
 begin

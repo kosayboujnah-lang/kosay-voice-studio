@@ -129,5 +129,5 @@ jobs:
       - name: Uninstall cleanly
         shell: pwsh
         run: |
-          $p = Start-Process "$env:APP\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -PassThru -Wait
+          if (Test-Path "$env:APP\uninstall.py") { $p = Start-Process "$env:APP\python\pythonw.exe" -ArgumentList "`"$env:APP\uninstall.py`"","--silent" -PassThru -Wait } else { $p = Start-Process "$env:APP\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -PassThru -Wait }
           "uninstall exit $($p.ExitCode)"
