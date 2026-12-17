@@ -81,3 +81,53 @@ jobs:
         run: |
           & "$env:APP\python\python.exe" build/selftest.py "$env:APP"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: In-app updater on the real install (crash, update, rollback)
+        shell: pwsh
+        run: |
+          & "$env:APP\python\python.exe" -c @"
+          import hashlib, http.server, json, os, sys, threading, zipfile, functools
+          from pathlib import Path
+          app = Path(os.environ['APP']); sys.path.insert(0, str(app))
+          os.environ['KOSAY_DATA_DIR'] = os.path.join(os.environ['LOCALAPPDATA'], 'Kosay Voice Studio')
+          import updater
+          sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
+          base_manifest = json.loads((app / 'manifest.json').read_text())
+          srv = Path(os.environ['RUNNER_TEMP']) / 'srv'; srv.mkdir(exist_ok=True)
+          changed = {'web/kvs.css': (app / 'web/kvs.css').read_bytes() + b'\n/* test */\n',
+                     'web/app.js': (app / 'web/app.js').read_bytes() + b'\n// test\n'}
+          with zipfile.ZipFile(srv / 'u.zip', 'w') as z:
+              for p, b in changed.items(): z.writestr(p, b)
+          files = dict(base_manifest['files'])
+          for p, b in changed.items(): files[p] = {'sha256': hashlib.sha256(b).hexdigest(), 'size': len(b)}
+          m = {'app': 'kosay-voice-studio', 'version': '9.9.9', 'changelog': {}, 'files': files, 'sources': {},
+               'delta': {'name': 'u.zip', 'sha256': sha(srv / 'u.zip'), 'size': (srv / 'u.zip').stat().st_size, 'files': list(changed)}}
+          httpd = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(srv)))
+          threading.Thread(target=httpd.serve_forever, daemon=True).start()
+          base = f'http://127.0.0.1:{httpd.server_port}/'
+          before = {p: sha(app / p) for p in changed}
+          plan = updater.plan(m); print('plan', plan['changed'], plan['download_size'], 'bytes')
+          assert sorted(plan['changed']) == sorted(changed)
+          os.environ['KOSAY_UPDATE_FAIL_AFTER'] = '1'
+          try: updater.apply(m, base); raise SystemExit('crash not simulated')
+          except OSError: pass
+          del os.environ['KOSAY_UPDATE_FAIL_AFTER']
+          assert {p: sha(app / p) for p in changed} == before and updater.installed()[0] == base_manifest['version']
+          print('crash mid-install: rolled back to', updater.installed()[0])
+          updater.apply(m, base)
+          assert all(sha(app / p) == files[p]['sha256'] for p in changed) and updater.installed()[0] == '9.9.9'
+          print('updated to', updater.installed()[0], 'rollback offer', updater.rollback_info())
+          updater.rollback()
+          assert {p: sha(app / p) for p in changed} == before and updater.installed()[0] == base_manifest['version']
+          print('rollback: back to', updater.installed()[0])
+          assert (Path(os.environ['KOSAY_DATA_DIR']) / 'voices/0123456789abcdef0123456789abcdef/meta.json').is_file()
+          print('user data kept; IN-APP UPDATE OK')
+          httpd.shutdown()
+          "@
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - name: Uninstall cleanly
+        shell: pwsh
+        run: |
+          $p = Start-Process "$env:APP\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -PassThru -Wait
+          "uninstall exit $($p.ExitCode)"
