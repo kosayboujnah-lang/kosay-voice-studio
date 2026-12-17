@@ -1,2 +1,4 @@
-{"version":"2.1.0","size":"926 MB","disk":"1.4 GB","file":"KosayVoiceStudio-Setup-2.1.0.exe",
- "url":"https://github.com/kosayboujnah-lang/kosay-voice-studio/releases/latest"}
+{"version":"2.2.0","size":"926 MB","disk":"1.4 GB","file":"KosayVoiceStudio-Setup-2.2.0.exe",
+ "url":"https://github.com/kosayboujnah-lang/kosay-voice-studio/releases/latest",
+ "update":{"from":"2.1.0","size":"2.4 MB","file":"KosayVoiceStudio-Update-2.2.0.exe",
+  "url":"https://github.com/kosayboujnah-lang/kosay-voice-studio/releases/download/v2.2.0/KosayVoiceStudio-Update-2.2.0.exe"}}
