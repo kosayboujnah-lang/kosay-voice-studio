@@ -2,7 +2,7 @@
 python onnxrun.py <folder> <prefill.onnx> <step.onnx> <tag>"""
 import gc, json, sys, time
 import numpy as np, soundfile as sf, onnxruntime as ort
-import voxcpm
+import kvs_voxcpm as voxcpm
 folder, pre_name, step_name, tag = sys.argv[1:5]
 texts = json.load(open("texts.json", encoding="utf-8"))
 opt = ort.SessionOptions(); opt.intra_op_num_threads = 4
