@@ -19,6 +19,8 @@ hps = get_hparams_from_file(ckpt / "config.json")
 model = SynthesizerTrn(0, hps.data.filter_length // 2 + 1, n_speakers=hps.data.n_speakers, **hps.model)
 model.load_state_dict(torch.load(ckpt / "checkpoint.pth", map_location="cpu", weights_only=False)["model"], strict=False)
 model.eval()
+model.requires_grad_(False)
+torch.set_grad_enabled(False)
 for m in model.modules():  # weight norm folded into plain weights for export
     try:
         torch.nn.utils.remove_weight_norm(m)
