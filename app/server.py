@@ -14,11 +14,14 @@ import subprocess
 import sys
 from tempfile import NamedTemporaryFile
 from threading import Lock, Thread
+from urllib.error import URLError
 from urllib.parse import urlsplit
 from uuid import uuid4
 
 import engine
 import clones
+import updater
+from version import VERSION
 from voices import VOICES
 
 HOST = "127.0.0.1"
@@ -246,6 +249,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(HTTPStatus.FORBIDDEN, {"error": "لا تتوفر صلاحية الوصول إلى هذا المجلد."})
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             return
+        except (URLError, TimeoutError):
+            self.send_json(HTTPStatus.BAD_GATEWAY, {"error": "تعذّر الاتصال بخادم التحديثات. تحقّق من الإنترنت."})
         except Exception:
             log.exception("Request failed")
             self.send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "تعذّر إكمال العملية داخل المحرك المحلي."})
@@ -277,13 +282,17 @@ class Handler(BaseHTTPRequestHandler):
         storage = self.server.storage
         if path == "/v1/health":
             self.send_json(HTTPStatus.OK, {
-                "name": SERVICE_NAME, "version": "2.1.0",
+                "name": SERVICE_NAME, "version": VERSION,
                 "status": "ready" if engine.model_files_ready() else "setup_required",
                 "device": "cpu", "offline": True,
                 "formats": FORMATS if engine.FFMPEG else ("wav",), "max_characters": engine.TEXT_LIMIT,
             })
         elif path == "/v1/voices":
             self.send_json(HTTPStatus.OK, {"voices": [voice.public() for voice in VOICES]})
+        elif path == "/api/version":
+            self.send_json(HTTPStatus.OK, {"version": updater.installed()[0], "rollback": updater.rollback_info(), "update": dict(updater.state)})
+        elif path == "/api/update/check":
+            self.send_json(HTTPStatus.OK, updater.check())
         elif path == "/api/clones":
             self.send_json(HTTPStatus.OK, {"available": clones.available(), "voices": clones.list()})
         elif re.fullmatch(f"/api/clones/{TRACK_PATTERN}/recording", path):
@@ -334,6 +343,13 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(data, dict):
             raise RequestError(HTTPStatus.BAD_REQUEST, "ينبغي أن يكون الطلب كائن JSON.")
         return data
+
+    @staticmethod
+    def run_update(action):
+        try:
+            action()
+        except Exception as error:  # state carries the message to the interface
+            log.warning("update failed: %s", error)
 
     def post(self, path):
         body = self.read_body()
@@ -399,6 +415,18 @@ class Handler(BaseHTTPRequestHandler):
                 self.server.synthesis.release()
         elif path == "/api/clones/delete":
             self.send_json(HTTPStatus.OK, clones.delete(str(body.get("id") or ""), str(body.get("part") or "all")))
+        elif path == "/api/update/apply":
+            Thread(target=self.run_update, args=(updater.apply,), daemon=True).start()
+            self.send_json(HTTPStatus.ACCEPTED, {"started": True})
+        elif path == "/api/update/rollback":
+            self.send_json(HTTPStatus.OK, updater.rollback())
+        elif path == "/api/update/restart":
+            launcher = engine.ROOT / "Kosay Voice Studio.exe"
+            if not launcher.is_file():
+                raise RequestError(HTTPStatus.CONFLICT, "أغلق التطبيق وافتحه من جديد.")
+            subprocess.Popen([str(launcher)], cwd=str(engine.ROOT), creationflags=0x00000008 | 0x00000200)
+            self.send_json(HTTPStatus.OK, {"restarting": True})
+            Thread(target=lambda: (__import__("time").sleep(1.5), os._exit(0)), daemon=True).start()
         elif path == "/api/open-folder":
             os.startfile(str(store.folder()))
             self.send_json(HTTPStatus.OK, {"ok": True})

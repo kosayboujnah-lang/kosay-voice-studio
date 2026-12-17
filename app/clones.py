@@ -56,7 +56,7 @@ def create(name, audio_bytes):
     try:
         samples = clone.decode(bytes(audio_bytes))
     except Exception as error:
-        raise CloneError("تعذّرت قراءة ملف الصوت. جرّب WAV أو MP3 أو M4A.") from error
+        raise CloneError("تعذّرت قراءة ملف الصوت. الصيغ المقبولة: M4A وAAC وAMR و3GP وMP3 وWAV وOGG وOPUS وFLAC.") from error
     # keep the voiced part only
     frame = 512
     rms = np.sqrt(np.convolve(samples ** 2, np.ones(frame) / frame, mode="same"))

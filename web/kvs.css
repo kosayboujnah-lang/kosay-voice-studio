@@ -220,3 +220,14 @@ body.app .section{padding-top:18px}body.app #studio{padding-top:18px}
 .clone-list li{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:12px;min-width:0}
 .clone-list li>span{display:grid;flex:1;min-width:0}
 .clone-list .danger{color:#FF6B6B}
+
+/* updates dialog */
+.upd{max-width:min(480px,92vw);width:100%;color:var(--text);padding:18px 20px}
+.upd::backdrop{background:rgba(0,0,0,.55)}
+.upd .card-head{display:flex;justify-content:space-between;align-items:center}
+.upd-notes{margin:8px 0;padding-inline-start:20px;display:grid;gap:4px;font-size:14px}
+.upd-bar{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden;margin:10px 0}
+.upd-bar i{display:block;height:100%;width:0;background:var(--yellow,#FFDA35);transition:width .3s}
+.upd-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.upd .bad{color:#FF6B6B}
+.dl-update{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line2);display:grid;gap:6px;justify-items:start}

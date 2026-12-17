@@ -32,6 +32,7 @@
       <div class="top-actions">
         <a class="btn btn-sm btn-yellow web-only" href="#download"><span aria-hidden="true">⬇</span> Windows</a>
         <span class="engine-pill app-only" id="engine-pill"><i></i> المحرك المحلي جاهز</span>
+        <button class="btn btn-ghost btn-sm app-only" id="upd-open" type="button">⟳ التحقق من التحديثات</button>
         <button class="icon-btn" id="theme" type="button" aria-label="تبديل المظهر" title="تبديل المظهر"><span id="theme-icon" aria-hidden="true">☀</span></button>
       </div>
     </div>
@@ -123,9 +124,9 @@
               <label class="field" for="clone-name">الاسم <input id="clone-name" maxlength="40" placeholder="صوتي"></label>
               <div class="clone-row">
                 <button type="button" class="btn btn-ghost btn-sm" id="clone-rec">● سجّل (10–30 ث)</button>
-                <label class="btn btn-ghost btn-sm">📁 اختر ملفًا<input type="file" id="clone-file" accept="audio/*" hidden></label>
+                <label class="btn btn-ghost btn-sm">📁 اختر ملفًا<input type="file" id="clone-file" accept="audio/*,.aac,.m4a,.amr,.3gp,.3gpp,.mp3,.wav,.ogg,.oga,.opus,.flac,video/3gpp,audio/amr" hidden></label>
               </div>
-              <small class="muted" id="clone-status">تكلّم بصوت واضح وهادئ، دون موسيقى أو ضجيج.</small>
+              <small class="muted" id="clone-status">تكلّم بصوت واضح وهادئ، دون موسيقى أو ضجيج. تسجيلات الهاتف مقبولة (M4A، AAC، AMR، 3GP، MP3، WAV، OGG، FLAC).</small>
               <label class="check"><input type="checkbox" id="clone-consent"> هذا صوتي، أو لديّ إذن صريح من صاحبه باستعماله.</label>
               <button type="button" class="btn btn-yellow btn-sm" id="clone-save" disabled>احفظ الصوت الشخصي</button>
             </details>
@@ -174,6 +175,10 @@
           <p>كلّ الأصوات العشرين تعمل على جهازك دون إنترنت، مع حفظ مباشر في المجلد الذي تختاره. مجاني بالكامل وبدون إعلانات.</p>
           <a class="btn btn-yellow btn-xl" id="dl-btn" href="https://github.com/kosayboujnah-lang/kosay-voice-studio/releases/latest" data-dl><span aria-hidden="true">⬇</span> تنزيل مجانًا لنظام Windows</a>
           <p class="muted small" id="dl-meta">الإصدار <b data-version></b> · حجم الملف <b data-size></b> · Windows 10 / 11 (64‑bit)</p>
+          <div class="dl-update" id="dl-update" hidden>
+            <a class="btn btn-ghost btn-lg" id="upd-btn" href="https://github.com/kosayboujnah-lang/kosay-voice-studio/releases/latest" data-upd><span aria-hidden="true">⟳</span> تحديث للمستخدمين الحاليين</a>
+            <p class="muted small">ملف صغير (<b data-usize></b>) يحدّث الإصدار <b data-ufrom></b> أو أحدث إلى <b data-version></b>، دون إعادة تنزيل الأصوات، وأصواتك وإعداداتك تبقى. من الإصدار 2.2 يكفي زرّ «التحقق من التحديثات» داخل التطبيق.</p>
+          </div>
           <p class="note">نسخة التطبيق القابلة للتثبيت متاحة حاليًا لنظام Windows فقط. على الهاتف وأنظمة أخرى استعمل الاستوديو في هذه الصفحة.</p>
         </div>
         <div class="dl-side">
@@ -213,5 +218,17 @@
     </div>
   </footer>
   <div class="toast" id="notice" role="status" aria-live="polite" hidden></div>
+  <dialog class="upd card" id="upd" aria-labelledby="upd-title">
+    <div class="card-head"><h3 id="upd-title">التحديثات</h3><button class="icon-btn" id="upd-close" type="button" aria-label="إغلاق">✕</button></div>
+    <p class="muted small">الإصدار المثبّت: <bdi id="upd-current" dir="ltr"></bdi></p>
+    <div id="upd-body"><p class="muted small">يتّصل التطبيق بالإنترنت فقط عند الضغط على «تحقّق الآن». بياناتك وأصواتك الشخصية لا تتغيّر.</p></div>
+    <div class="upd-bar" id="upd-bar" hidden><i></i></div>
+    <div class="upd-actions">
+      <button class="btn btn-yellow btn-sm" id="upd-check" type="button">تحقّق الآن</button>
+      <button class="btn btn-yellow btn-sm" id="upd-apply" type="button" hidden>نزّل وثبّت</button>
+      <button class="btn btn-yellow btn-sm" id="upd-restart" type="button" hidden>أعد التشغيل</button>
+      <button class="btn btn-ghost btn-sm" id="upd-rollback" type="button" hidden>ارجع إلى الإصدار السابق</button>
+    </div>
+  </dialog>
 </body>
 </html>

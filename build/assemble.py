@@ -8,7 +8,8 @@ import hashlib, json, shutil, subprocess, sys, urllib.request, zipfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-APP_FILES = ["engine.py", "server.py", "desktop.py", "voices.py", "felfoul.py", "clone.py", "clones.py"]
+APP_FILES = ["engine.py", "server.py", "desktop.py", "voices.py", "felfoul.py", "clone.py", "clones.py",
+             "updater.py", "ed25519.py", "version.py"]
 
 
 def sha256(path):

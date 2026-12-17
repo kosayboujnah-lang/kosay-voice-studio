@@ -269,6 +269,12 @@ fetch("release.json").then((r) => (r.ok ? r.json() : null)).then((rel) => {
   document.querySelectorAll("[data-size]").forEach((e) => (e.textContent = rel.size));
   document.querySelectorAll("[data-file]").forEach((e) => (e.textContent = rel.file));
   document.querySelectorAll("[data-disk]").forEach((e) => (e.textContent = rel.disk));
+  if (rel.update) {
+    document.querySelectorAll("[data-upd]").forEach((a) => (a.href = rel.update.url));
+    document.querySelectorAll("[data-usize]").forEach((e) => (e.textContent = rel.update.size));
+    document.querySelectorAll("[data-ufrom]").forEach((e) => (e.textContent = rel.update.from));
+    $("dl-update").hidden = false;
+  }
 }).catch(() => {});
 $("about-text").textContent = APP
   ? "كلّ الأصوات تعمل على جهازك دون إنترنت. تُحفظ ملفاتك في المجلد الذي تختاره."
@@ -339,4 +345,54 @@ if (APP) {
     loadClones();
   };
   loadClones();
+}
+
+// ---------- updates (app only; network only when the user asks) ----------
+if (APP) {
+  const dlg = $("upd"), body = $("upd-body"), bar = $("upd-bar");
+  const mb = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const show = (id, on) => ($(id).hidden = !on);
+  async function refresh() {
+    const v = await api("/api/version").catch(() => null);
+    if (!v) return;
+    $("upd-current").textContent = v.version;
+    show("upd-rollback", !!v.rollback);
+    if (v.rollback) $("upd-rollback").textContent = `ارجع إلى الإصدار ${v.rollback.to}`;
+    return v;
+  }
+  $("upd-open").onclick = () => { refresh(); dlg.showModal(); };
+  $("upd-close").onclick = () => dlg.close();
+  $("upd-check").onclick = async () => {
+    $("upd-check").disabled = true; body.innerHTML = '<p class="muted small">جارٍ التحقّق…</p>'; show("upd-apply", false);
+    try {
+      const u = await api("/api/update/check");
+      if (!u.available) { body.innerHTML = `<p>✓ لديك أحدث إصدار (${esc(u.current)}).</p>`; return; }
+      const notes = (u.changelog.ar || u.changelog.en || []).map((x) => `<li>${esc(x)}</li>`).join("");
+      body.innerHTML = `<p><b>الإصدار ${esc(u.latest)} متاح.</b></p><ul class="upd-notes">${notes}</ul>` +
+        (u.full_installer_required
+          ? `<p class="muted small">إصدارك قديم على التحديث السريع. <a href="https://kosay-studio.vercel.app/voice#download" target="_blank" rel="noopener">نزّل المثبّت الكامل</a>.</p>`
+          : `<p class="muted small">حجم التحديث: <b>${mb(u.download_size)}</b> فقط (الأصوات غير المتغيّرة لا تُنزَّل من جديد).</p>`);
+      show("upd-apply", !u.full_installer_required);
+    } catch (e) { body.innerHTML = `<p class="bad">${esc(e.message)}</p>`; } finally { $("upd-check").disabled = false; }
+  };
+  $("upd-apply").onclick = async () => {
+    show("upd-apply", false); $("upd-check").disabled = true; bar.hidden = false;
+    await api("/api/update/apply", {}).catch((e) => notice(e.message, true));
+    const tick = async () => {
+      const v = await api("/api/version").catch(() => null); const s = v?.update || {};
+      bar.firstElementChild.style.width = `${Math.round((s.progress || 0) * 100)}%`;
+      if (s.message) body.innerHTML = `<p>${esc(s.message)}</p>`;
+      if (s.phase === "done") { bar.hidden = true; show("upd-restart", true); refresh(); return; }
+      if (s.phase === "error") { bar.hidden = true; body.innerHTML = `<p class="bad">${esc(s.message)}</p><p class="muted small">لم يتغيّر شيء في التطبيق.</p>`; $("upd-check").disabled = false; return; }
+      setTimeout(tick, 700);
+    };
+    tick();
+  };
+  $("upd-restart").onclick = () => api("/api/update/restart", {}).catch((e) => notice(e.message, true));
+  $("upd-rollback").onclick = async () => {
+    if (!confirm("الرجوع إلى الإصدار السابق؟ أصواتك وإعداداتك تبقى كما هي.")) return;
+    try { const r = await api("/api/update/rollback", {}); body.innerHTML = `<p>رجعنا إلى الإصدار ${esc(r.version)}. أعد تشغيل التطبيق.</p>`; show("upd-restart", true); refresh(); }
+    catch (e) { notice(e.message, true); }
+  };
 }

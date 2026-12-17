@@ -16,4 +16,19 @@ v = clones.create("selftest", engine.wav_bytes(a))
 t = time.time(); b = engine.generate(engine.parse_request({"text": "عسلامة!", "voice": "felfoul", "clone": v["id"]}))
 print("clone", round(len(b) / engine.SAMPLE_RATE, 2), "s audio,", round(time.time() - t, 1), "s")
 clones.delete(v["id"]); assert not clones.list(), "delete failed"
+# v2.2: updater pieces load, Ed25519 matches RFC 8032 test 1, every phone format decodes
+import updater, ed25519, subprocess, tempfile
+sk = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
+assert ed25519.public_key(sk).hex() == "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
+assert ed25519.verify(ed25519.public_key(sk), b"", ed25519.sign(sk, b""))
+print("updater", updater.VERSION, "installed", updater.installed()[0])
+ff = os.environ["KOSAY_FFMPEG"]
+for ext, opts in [("m4a", "-c:a aac"), ("aac", "-c:a aac"), ("amr", "-ar 8000 -ac 1 -c:a libopencore_amrnb -b:a 12.2k"),
+                  ("3gp", "-ar 8000 -ac 1 -c:a libopencore_amrnb -b:a 12.2k"), ("mp3", "-c:a libmp3lame"), ("ogg", "-c:a libvorbis"),
+                  ("flac", "-c:a flac"), ("wav", "-c:a pcm_s16le")]:
+    f = os.path.join(tempfile.gettempdir(), "kvs-fmt." + ext)
+    subprocess.run([ff, "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=220:d=5", *opts.split(), f], check=True)
+    assert 4.5 < len(clone.decode(open(f, "rb").read())) / clone.SR < 5.5, ext
+    os.remove(f)
+print("phone formats OK")
 print("ALL OK")

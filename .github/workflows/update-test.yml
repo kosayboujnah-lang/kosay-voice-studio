@@ -1,0 +1,83 @@
+# End-to-end update test on a clean Windows runner: install the previous full release, apply the "Update"
+# installer of the new (draft) release, check every file against the signed manifest and run the self-test.
+name: update-test
+
+on:
+  workflow_dispatch:
+    inputs:
+      old:
+        description: Installed version to start from
+        default: "2.1.0"
+      new:
+        description: Release tag of the update (may be a draft)
+        default: "2.2.0"
+
+permissions:
+  contents: write   # needed to read draft release assets
+
+jobs:
+  update:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download installers
+        shell: pwsh
+        run: |
+          gh release download "v${{ inputs.old }}" -p "KosayVoiceStudio-Setup-${{ inputs.old }}.exe" -D dl
+          gh release download "v${{ inputs.new }}" -p "KosayVoiceStudio-Update-${{ inputs.new }}.exe" -p "update-manifest.json" -p "update-manifest.json.sig" -D dl
+          Get-ChildItem dl | ForEach-Object { "$($_.Name) $($_.Length)" }
+
+      - name: Install the old version
+        shell: pwsh
+        run: |
+          $p = Start-Process "dl\KosayVoiceStudio-Setup-${{ inputs.old }}.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -PassThru -Wait
+          if ($p.ExitCode) { throw "install failed $($p.ExitCode)" }
+          $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B2C7F4E-3E0A-4C3B-9C55-4B1F0A7D2C11}_is1"
+          $app = (Get-ItemProperty $key).InstallLocation
+          "installed $((Get-ItemProperty $key).DisplayVersion) at $app"
+          "APP=$app" | Out-File -Append $env:GITHUB_ENV
+          # user data that must survive the update
+          $data = "$env:LOCALAPPDATA\Kosay Voice Studio\voices\0123456789abcdef0123456789abcdef"
+          New-Item -ItemType Directory -Force $data | Out-Null
+          Set-Content "$data\meta.json" '{"id":"0123456789abcdef0123456789abcdef","name":"keep-me","seconds":9}'
+
+      - name: Apply the Update installer
+        shell: pwsh
+        run: |
+          $p = Start-Process "dl\KosayVoiceStudio-Update-${{ inputs.new }}.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -PassThru -Wait
+          if ($p.ExitCode) { throw "update failed $($p.ExitCode)" }
+          $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6B2C7F4E-3E0A-4C3B-9C55-4B1F0A7D2C11}_is1"
+          "now $((Get-ItemProperty $key).DisplayVersion)"
+
+      - name: Verify files against the signed manifest
+        shell: pwsh
+        run: |
+          & "$env:APP\python\python.exe" -c @"
+          import hashlib, json, os, sys
+          sys.path.insert(0, os.environ['APP'])
+          import ed25519, updater
+          raw = open(r'dl\update-manifest.json', 'rb').read()
+          sig = bytes.fromhex(open(r'dl\update-manifest.json.sig').read().strip())
+          assert ed25519.verify(updater.PUBLIC_KEY, raw, sig), 'signature'
+          m = json.loads(raw); bad = []
+          for p, info in m['files'].items():
+              f = os.path.join(os.environ['APP'], p)
+              if not os.path.isfile(f) or hashlib.sha256(open(f, 'rb').read()).hexdigest() != info['sha256']: bad.append(p)
+          print('files', len(m['files']), 'mismatched', len(bad), bad[:10])
+          assert not bad
+          print('installed manifest', updater.installed()[0])
+          assert updater.installed()[0] == m['version']
+          "@
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (-not (Test-Path "$env:LOCALAPPDATA\Kosay Voice Studio\voices\0123456789abcdef0123456789abcdef\meta.json")) { throw "user data lost" }
+          "user data kept"
+
+      - name: Self-test of the updated app
+        shell: pwsh
+        run: |
+          & "$env:APP\python\python.exe" build/selftest.py "$env:APP"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
